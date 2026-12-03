@@ -149,6 +149,14 @@
             "type": "SearchInAttribute"
         },
         {
+            "comment": "Decimal number",
+            "kwargs": {
+                "attribute": "value",
+                "pattern": "^[0-9]+$"
+            },
+            "type": "SearchInAttribute"
+        },
+        {
             "comment": "VariableNotAllowedNameCheck - key rule",
             "kwargs": {
                 "attribute": "variable",
@@ -160,7 +168,7 @@
             "comment": "VariableNotAllowedNameCheck - word at end",
             "kwargs": {
                 "attribute": "variable",
-                "pattern": "(?i:(icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algo(rithm)?|charset|method|map|digest|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
+                "pattern": "(?i:(context|icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algo(rithm)?|charset|method|map|digest|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
             },
             "type": "SearchInAttribute"
         },
@@ -169,6 +177,14 @@
             "kwargs": {
                 "attribute": "variable",
                 "pattern": "(?i:(^\\$pwd$)|(^\\$\\{#?pwd[^}]*\\}$)|(^\\$\\(pwd\\)$)|(^`pwd`$))"
+            },
+            "type": "SearchInAttribute"
+        },
+        {
+            "comment": "File Path in variable",
+            "kwargs": {
+                "attribute": "variable",
+                "pattern": "^(/|[A-Z]:\\\\)?([ .0-9A-Za-z_-]{1,80}(/|\\\\)){1,8}[ .0-9A-Za-z_-]{1,80}+\\.[0-9A-Za-z_-]{1,80}$"
             },
             "type": "SearchInAttribute"
         },
