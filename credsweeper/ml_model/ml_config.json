@@ -168,7 +168,7 @@
             "comment": "VariableNotAllowedNameCheck - word at end",
             "kwargs": {
                 "attribute": "variable",
-                "pattern": "(?i:(icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algo(rithm)?|charset|method|map|digest|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
+                "pattern": "(?i:(context|icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algo(rithm)?|charset|method|map|digest|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
             },
             "type": "SearchInAttribute"
         },
