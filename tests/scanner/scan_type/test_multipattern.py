@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 from credsweeper.common.constants import MAX_LINE_LENGTH, CHUNK_STEP_SIZE
 from credsweeper.config.config import Config
-from credsweeper.file_handler.analysis_target import AnalysisTarget
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.rules.rule import Rule
 from credsweeper.scanner.scan_type.multi_pattern import MultiPattern
 from tests import AZ_STRING

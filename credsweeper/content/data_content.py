@@ -2,17 +2,14 @@ import logging
 from functools import cached_property
 from typing import List, Optional, Generator
 
-from typing_extensions import deprecated
-
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
 
 
-@deprecated("This class will be removed from the public exports and refactored in a future release.")
-class DataContentProvider(ContentProvider):
+class DataContent(AbstractContent):
     """Dummy raw provider to keep bytes"""
 
     def __init__(
@@ -33,7 +30,7 @@ class DataContentProvider(ContentProvider):
 
     @cached_property
     def data(self) -> Optional[bytes]:
-        """data RO getter for DataContentProvider and the property is used in deep scan"""
+        """data RO getter for DataContent and the property is used in deep scan"""
         return self.__data
 
     def free(self) -> None:
@@ -57,7 +54,7 @@ class DataContentProvider(ContentProvider):
 
     @cached_property
     def lines(self) -> List[str]:
-        """lines RO getter for DataContentProvider"""
+        """lines RO getter for DataContent"""
         if self.__lines is None:
             self.__lines = Util.split_text(self.text)
         return self.__lines

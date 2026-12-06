@@ -3,8 +3,8 @@ from typing import List
 
 from credsweeper.common.constants import RuleType, PEM_BEGIN_PATTERN, PPK_BEGIN_PATTERN
 from credsweeper.config.config import Config
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.candidate import Candidate
-from credsweeper.file_handler.analysis_target import AnalysisTarget
 from credsweeper.rules.rule import Rule
 from credsweeper.scanner.scan_type.scan_type import ScanType
 from credsweeper.utils.pem_key_detector import PemKeyDetector

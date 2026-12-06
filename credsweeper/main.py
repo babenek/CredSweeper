@@ -14,13 +14,13 @@ from credsweeper.app import APP_PATH, CredSweeper
 from credsweeper.cli import parse_arguments
 from credsweeper.common.constants import DiffRowType
 from credsweeper.config.config import Config
-from credsweeper.file_handler.abstract_provider import AbstractProvider
-from credsweeper.file_handler.byte_content_provider import ByteContentProvider
-from credsweeper.utils.file_path_extractor import FilePathExtractor
-from credsweeper.file_handler.files_provider import FilesProvider
-from credsweeper.file_handler.patches_provider import PatchesProvider
+from credsweeper.content.byte_content import ByteContent
+from credsweeper.file_handler.check_exclude_file import check_exclude_file
 from credsweeper.logger.logger import Logger
 from credsweeper.progress import Progress
+from credsweeper.provider.abstract_provider import AbstractProvider
+from credsweeper.provider.files_provider import FilesProvider
+from credsweeper.provider.patches_provider import PatchesProvider
 from credsweeper.utils.util import Util
 
 EXIT_SUCCESS = 0
@@ -107,7 +107,7 @@ def scan(args: Namespace, content_provider: AbstractProvider) -> int:
     return -1
 
 
-def get_commit_providers(commit: Commit, repo: Repo, config: Config) -> Sequence[ByteContentProvider]:
+def get_commit_providers(commit: Commit, repo: Repo, config: Config) -> Sequence[ByteContent]:
     """Process a commit and for providers"""
     result = {}
     # use the hardcoded sha1 until sha256 objects are not supported by GitPython
@@ -119,12 +119,12 @@ def get_commit_providers(commit: Commit, repo: Repo, config: Config) -> Sequence
             if blob_b and blob_b.path not in result:
                 try:
                     file_path = str(blob_b.path)
-                    if FilePathExtractor.check_exclude_file(config, file_path):
+                    if check_exclude_file(config, file_path):
                         logger.debug("Skip: %s", file_path)
                         continue
-                    result[blob_b.path] = ByteContentProvider(content=blob_b.data_stream.read(),
-                                                              file_path=file_path,
-                                                              info=DiffRowType.ADDED.value)
+                    result[blob_b.path] = ByteContent(content=blob_b.data_stream.read(),
+                                                      file_path=file_path,
+                                                      info=DiffRowType.ADDED.value)
                 except Exception as exc:  # pylint: disable=broad-exception-caught
                     # fallback
                     logger.warning("A submodule was not properly initialized or commit was removed %s:%s", type(exc),

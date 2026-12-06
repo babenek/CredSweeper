@@ -7,9 +7,9 @@ from credsweeper.app import APP_PATH
 from credsweeper.common.constants import RuleType, MIN_VARIABLE_LENGTH, MIN_SEPARATOR_LENGTH, MIN_VALUE_LENGTH, \
     MAX_LINE_LENGTH, PEM_BEGIN_PATTERN, PPK_BEGIN_PATTERN
 from credsweeper.config.config import Config
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.candidate import Candidate
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.rules.rule import Rule
 from credsweeper.scanner.scan_type.multi_pattern import MultiPattern
@@ -122,7 +122,7 @@ class Scanner:
                          or RuleType.MULTI == rule.rule_type and matched_multi):
                 yield rule, scanner
 
-    def scan(self, provider: ContentProvider) -> List[Candidate]:
+    def scan(self, provider: AbstractContent) -> List[Candidate]:
         """Run scanning of list of target lines from 'targets' with set of rule from 'self.rules'.
 
         Args:

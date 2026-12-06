@@ -6,11 +6,11 @@ from typing import List, Optional
 import pandas as pd
 from xlrd.biffh import XLRDError
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.augment_candidates import augment_candidates
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ class PandasScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan xlsx text elements for all slides"""
@@ -37,17 +37,17 @@ class PandasScanner(AbstractScanner, ABC):
                 for row_pos, row in enumerate(df.values):
                     for col_pos, cell in enumerate(row):
                         cell_info = f"{sheet_info}:{Util.get_excel_column_name(col_pos)}{row_pos + 1}"
-                        cell_provider = StringContentProvider(lines=cell.splitlines(),
-                                                              file_path=data_provider.file_path,
-                                                              file_type=data_provider.file_type,
-                                                              info=cell_info)
+                        cell_provider = LinesContent(lines=cell.splitlines(),
+                                                     file_path=data_provider.file_path,
+                                                     file_type=data_provider.file_type,
+                                                     info=cell_info)
                         cell_candidates = self.scanner.scan(cell_provider)
                         candidates.extend(cell_candidates)
                     row_line = '\t'.join(row)
-                    row_provider = StringContentProvider(lines=[row_line],
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{sheet_info}:R{row_pos + 1}")
+                    row_provider = LinesContent(lines=[row_line],
+                                                file_path=data_provider.file_path,
+                                                file_type=data_provider.file_type,
+                                                info=f"{sheet_info}:R{row_pos + 1}")
                     row_candidates = self.scanner.scan(row_provider)
                     augment_candidates(candidates, row_candidates)
 

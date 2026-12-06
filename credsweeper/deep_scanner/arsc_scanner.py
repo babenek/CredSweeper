@@ -5,9 +5,9 @@ from enum import IntEnum
 from typing import Iterator, List, Optional, Tuple
 
 from credsweeper.common.constants import MIN_DATA_LEN, UTF_16_LE
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -171,19 +171,18 @@ class ArscScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts strings from .arsc and launches recursive scan for each"""
         try:
             candidates: List[Candidate] = []
             for offset, ctype, name, data in ArscScanner.walk_arsc(data_provider.data):
-                arsc_content_provider = DataContentProvider(
-                    data=data,
-                    file_path=data_provider.file_path,
-                    file_type=Util.get_type(name),
-                    info=f"{data_provider.info}|ARSC:0x{offset:x}:{ctype}:{name}")
-                candidates.extend(self.recursive_scan(arsc_content_provider, depth, recursive_limit_size))
+                arsc_content = DataContent(data=data,
+                                           file_path=data_provider.file_path,
+                                           file_type=Util.get_type(name),
+                                           info=f"{data_provider.info}|ARSC:0x{offset:x}:{ctype}:{name}")
+                candidates.extend(self.recursive_scan(arsc_content, depth, recursive_limit_size))
             return candidates
         except (TypeError, ValueError, struct.error, IndexError) as exc:
             logger.log(TRACE, "%s %s", exc, data_provider.descriptor)

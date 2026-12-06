@@ -4,9 +4,9 @@ import logging
 from abc import ABC
 from typing import List, Optional
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ class GzipScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from gzip archive and launches data_scan"""
@@ -38,11 +38,11 @@ class GzipScanner(AbstractScanner, ABC):
                 else:
                     file_type = data_provider.file_type
                 data = AbstractScanner.read_compressed_with_limit(f, recursive_limit_size)
-                gzip_content_provider = DataContentProvider(data=data,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=file_type,
-                                                            info=f"{data_provider.info}|GZIP:{len(data)}")
-                gzip_candidates = self.recursive_scan(gzip_content_provider, depth, recursive_limit_size)
+                gzip_content = DataContent(data=data,
+                                           file_path=data_provider.file_path,
+                                           file_type=file_type,
+                                           info=f"{data_provider.info}|GZIP:{len(data)}")
+                gzip_candidates = self.recursive_scan(gzip_content, depth, recursive_limit_size)
                 return gzip_candidates
         except AbstractScanner.LimitError as gzip_limit_exc:
             logger.info("%s:%s:%s", type(gzip_limit_exc), gzip_limit_exc, data_provider.descriptor)

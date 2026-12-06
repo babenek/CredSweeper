@@ -4,9 +4,9 @@ from abc import ABC
 from typing import List, Optional, Generator, Tuple
 
 from credsweeper.common.constants import LATIN_1, UTF_8
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -69,18 +69,18 @@ class PngScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan each row as structure with column name in key"""
         try:
             candidates: List[Candidate] = []
             for offset, chunk_type, data in PngScanner.yield_png_chunks(data_provider.data):
-                png_content_provider = DataContentProvider(data=data,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|{chunk_type}:0x{offset:x}")
-                png_candidates = self.recursive_scan(png_content_provider, depth, recursive_limit_size)
+                png_content = DataContent(data=data,
+                                          file_path=data_provider.file_path,
+                                          file_type=data_provider.file_type,
+                                          info=f"{data_provider.info}|{chunk_type}:0x{offset:x}")
+                png_candidates = self.recursive_scan(png_content, depth, recursive_limit_size)
                 candidates.extend(png_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

@@ -20,15 +20,15 @@ APP_PATH = Path(__file__).resolve().parent
 
 from credsweeper.logger import TRACE
 from credsweeper.scanner.scanner import Scanner
-from credsweeper.common.constants import Severity, ThresholdPreset, DiffRowType, DEFAULT_ENCODING, Confidence
+from credsweeper.common.constants import Severity, ThresholdPreset, DiffRowType, DEFAULT_ENCODING, Confidence, \
+    FIND_BY_EXT_RULE
 from credsweeper.config.config import Config
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.credentials.candidate_key import CandidateKey
 from credsweeper.credentials.credential_manager import CredentialManager
 from credsweeper.deep_scanner.deep_scanner import DeepScanner
-from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.utils.file_path_extractor import FilePathExtractor
-from credsweeper.file_handler.abstract_provider import AbstractProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.provider.abstract_provider import AbstractProvider
 from credsweeper.ml_model.ml_validator import MlValidator
 from credsweeper.utils.util import Util
 
@@ -243,7 +243,7 @@ class CredSweeper:
             progress_callback: callback function for progress
 
         """
-        _empty_list: Sequence[ContentProvider] = []
+        _empty_list: Sequence[AbstractContent] = []
         file_extractors = content_provider.get_scannable_files(self.config) if content_provider else _empty_list
         if not file_extractors:
             logger.info("No scannable targets for %s paths", len(content_provider.paths))
@@ -259,7 +259,7 @@ class CredSweeper:
 
     def scan(
             self,  #
-            content_providers: Sequence[ContentProvider],  #
+            content_providers: Sequence[AbstractContent],  #
             progress_callback: Optional[Callable[[str, int, int], None]],  #
     ) -> None:
         """Run scanning of files from an argument "content_providers".
@@ -278,7 +278,7 @@ class CredSweeper:
 
     def single_job_scan(
             self,  #
-            content_providers: Sequence[ContentProvider],  #
+            content_providers: Sequence[AbstractContent],  #
             progress_callback: Optional[Callable[[str, int, int], None]],  #
     ) -> None:
         """Performs scan in main thread"""
@@ -318,7 +318,7 @@ class CredSweeper:
 
     def multi_jobs_scan(
             self,  #
-            content_providers: Sequence[ContentProvider],  #
+            content_providers: Sequence[AbstractContent],  #
             progress_callback: Optional[Callable[[str, int, int], None]],  #
     ) -> None:
         """Performs scan with multiple jobs"""
@@ -377,7 +377,7 @@ class CredSweeper:
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def _pool_scan(self, ctx: SpawnContext, pool_count: int, content_providers: Sequence[ContentProvider]) -> None:
+    def _pool_scan(self, ctx: SpawnContext, pool_count: int, content_providers: Sequence[AbstractContent]) -> None:
         """Auxiliary method to scan content providers with inner try-except block"""
         log_config = {
             x: y.level
@@ -410,7 +410,7 @@ class CredSweeper:
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def files_scan(self, content_providers: Sequence[ContentProvider]) -> List[Candidate]:
+    def files_scan(self, content_providers: Sequence[AbstractContent]) -> List[Candidate]:
         """Auxiliary method for scan one sequence from pool in multiprocessing"""
         candidates: List[Candidate] = []
         for provider in content_providers:
@@ -428,7 +428,7 @@ class CredSweeper:
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def file_scan(self, content_provider: ContentProvider) -> List[Candidate]:
+    def file_scan(self, content_provider: AbstractContent) -> List[Candidate]:
         """Run scanning of file from 'file_provider'.
 
         Args:
@@ -446,7 +446,7 @@ class CredSweeper:
             # Skip the file scanning and create fake candidate because the extension is suspicious
             dummy_candidate = Candidate.get_dummy_candidate(self.config, content_provider.file_path,
                                                             content_provider.file_type, content_provider.info,
-                                                            FilePathExtractor.FIND_BY_EXT_RULE)
+                                                            FIND_BY_EXT_RULE)
             candidates.append(dummy_candidate)
         else:
             if self.config.depth or self.config.doc:
@@ -576,7 +576,7 @@ class CredSweeper:
                 print(credential.to_str(hashed=self.hashed, subtext=self.subtext))
 
     @staticmethod
-    def scan_time_limit(file_scan, provider: ContentProvider, time_limit: float) -> List[Candidate]:
+    def scan_time_limit(file_scan, provider: AbstractContent, time_limit: float) -> List[Candidate]:
         """Run file scan with a time limit."""
         start_time = time.perf_counter()
         _queue: queue.Queue[Union[Exception, List[Candidate]]] = queue.Queue()

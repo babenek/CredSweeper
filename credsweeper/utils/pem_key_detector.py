@@ -6,8 +6,8 @@ from typing import List
 
 from credsweeper.common.constants import PEM_BEGIN_PATTERN, PEM_END_PATTERN, Chars, MAX_LINE_LENGTH
 from credsweeper.config.config import Config
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
-from credsweeper.file_handler.analysis_target import AnalysisTarget
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)

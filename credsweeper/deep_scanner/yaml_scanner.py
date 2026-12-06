@@ -5,10 +5,10 @@ from typing import List, Optional
 import yaml
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.struct_content import StructContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ class YamlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as markup language and scan as structure"""
@@ -35,10 +35,10 @@ class YamlScanner(AbstractScanner, ABC):
             structure = yaml.safe_load(data_provider.text)
             if isinstance(structure, (bytes, dict, list, set)):
                 # simple data may be scanned as plain text
-                struct_data_provider = StructContentProvider(struct=structure,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|YAML")
+                struct_data_provider = StructContent(struct=structure,
+                                                     file_path=data_provider.file_path,
+                                                     file_type=data_provider.file_type,
+                                                     info=f"{data_provider.info}|YAML")
                 new_limit = recursive_limit_size - len(data_provider.data)
                 candidates = self.structure_scan(struct_data_provider, depth, new_limit)
                 return candidates

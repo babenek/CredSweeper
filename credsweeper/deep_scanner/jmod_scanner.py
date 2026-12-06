@@ -4,9 +4,9 @@ from abc import ABC
 from typing import List, Optional
 from zipfile import BadZipFile
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.zip_scanner import ZipScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -25,7 +25,7 @@ class JmodScanner(ZipScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from ZIP after prefix"""
@@ -35,11 +35,11 @@ class JmodScanner(ZipScanner, ABC):
             stream = io.BytesIO(data_provider.data)
             stream.seek(4)
             for filename, filedata in ZipScanner.walk_zip(stream, recursive_limit_size, self.config):
-                jmod_content_provider = DataContentProvider(data=filedata,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=Util.get_type(filename),
-                                                            info=f"{data_provider.info}|JMOD:{filename}")
-                jmod_candidates = self.recursive_scan(jmod_content_provider, depth, recursive_limit_size)
+                jmod_content = DataContent(data=filedata,
+                                           file_path=data_provider.file_path,
+                                           file_type=Util.get_type(filename),
+                                           info=f"{data_provider.info}|JMOD:{filename}")
+                jmod_candidates = self.recursive_scan(jmod_content, depth, recursive_limit_size)
                 candidates.extend(jmod_candidates)
             return candidates
         except BadZipFile as zip_exc:

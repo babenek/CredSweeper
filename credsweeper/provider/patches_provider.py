@@ -5,10 +5,9 @@ from typing import List, Union, Tuple, Sequence
 
 from credsweeper.common.constants import DiffRowType
 from credsweeper.config.config import Config
-from credsweeper.file_handler.abstract_provider import AbstractProvider
-from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.file_handler.diff_content_provider import DiffContentProvider
-from credsweeper.utils.file_path_extractor import FilePathExtractor
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.diff_content import DiffContent
+from credsweeper.provider.abstract_provider import AbstractProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -35,7 +34,7 @@ class PatchesProvider(AbstractProvider):
         """Loads data from patch"""
         raw_patches = []
         for file_path in self.paths:
-            if FilePathExtractor.check_file_size(file_path,config.size_limit):
+            if AbstractProvider.check_file_size(file_path, config.size_limit):
                 continue
             if isinstance(file_path, (str, Path)):
                 raw_patches.append(Util.read_file(file_path))
@@ -50,16 +49,16 @@ class PatchesProvider(AbstractProvider):
 
         return raw_patches
 
-    def get_files_sequence(self, raw_patches: List[List[str]]) -> Sequence[ContentProvider]:
+    def get_files_sequence(self, raw_patches: List[List[str]]) -> Sequence[AbstractContent]:
         """Returns sequence of files"""
-        files: List[ContentProvider] = []
+        files: List[AbstractContent] = []
         for raw_patch in raw_patches:
-            files_data = DiffContentProvider.patch2files_diff(raw_patch, self.change_type)
+            files_data = DiffContent.patch2files_diff(raw_patch, self.change_type)
             for file_path, file_diff in files_data.items():
-                files.append(DiffContentProvider(file_path=file_path, change_type=self.change_type, diff=file_diff))
+                files.append(DiffContent(file_path=file_path, change_type=self.change_type, diff=file_diff))
         return files
 
-    def get_scannable_files(self, config: Config) -> Sequence[ContentProvider]:
+    def get_scannable_files(self, config: Config) -> Sequence[AbstractContent]:
         """Get files to scan. Output based on the `paths` field.
 
         Args:

@@ -3,10 +3,10 @@ import logging
 from abc import ABC
 from typing import List, Optional
 
+from credsweeper.content.byte_content import ByteContent
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.byte_content_provider import ByteContentProvider
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ class EmlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan EML with text representation"""
@@ -45,19 +45,17 @@ class EmlScanner(AbstractScanner, ABC):
                     continue
                 if "text/plain" == content_type or content_type.startswith("message/"):
                     # avoid
-                    eml_text_data_provider = ByteContentProvider(
-                        content=(body if isinstance(body, bytes) else body.encode()),
-                        file_path=data_provider.file_path,
-                        file_type=data_provider.file_type,
-                        info=f"{data_provider.info}|EML[{content_type}]")
+                    eml_text_data_provider = ByteContent(content=(body if isinstance(body, bytes) else body.encode()),
+                                                         file_path=data_provider.file_path,
+                                                         file_type=data_provider.file_type,
+                                                         info=f"{data_provider.info}|EML[{content_type}]")
                     eml_candidates = self.scanner.scan(eml_text_data_provider)
                     candidates.extend(eml_candidates)
                 elif content_type.startswith(("text/", "application/")):
-                    eml_part_data_provider = DataContentProvider(
-                        data=(body if isinstance(body, bytes) else body.encode()),
-                        file_path=data_provider.file_path,
-                        file_type=data_provider.file_type,
-                        info=f"{data_provider.info}|EML[{content_type}]")
+                    eml_part_data_provider = DataContent(data=(body if isinstance(body, bytes) else body.encode()),
+                                                         file_path=data_provider.file_path,
+                                                         file_type=data_provider.file_type,
+                                                         info=f"{data_provider.info}|EML[{content_type}]")
                     new_limit = recursive_limit_size - len(body)
                     part_candidates = self.recursive_scan(eml_part_data_provider, depth, new_limit)
                     candidates.extend(part_candidates)

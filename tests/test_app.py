@@ -18,11 +18,11 @@ import psutil
 from credsweeper import Confidence
 from credsweeper.app import APP_PATH, CredSweeper
 from credsweeper.common.constants import Severity, MIN_DATA_LEN
-from credsweeper.file_handler.abstract_provider import AbstractProvider
-from credsweeper.file_handler.byte_content_provider import ByteContentProvider
-from credsweeper.file_handler.files_provider import FilesProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
-from credsweeper.file_handler.text_content_provider import TextContentProvider
+from credsweeper.provider.abstract_provider import AbstractProvider
+from credsweeper.content.byte_content import ByteContent
+from credsweeper.provider.files_provider import FilesProvider
+from credsweeper.content.string_content import StringContent
+from credsweeper.content.text_content import TextContent
 from credsweeper.utils.util import Util
 from tests import SAMPLES_FILTERED_COUNT, SAMPLES_POST_CRED_COUNT, SAMPLES_PATH, TESTS_PATH, SAMPLES_IN_DEEP_1, \
     SAMPLES_IN_DEEP_3, SAMPLES_IN_DEEP_2, ZERO_ML_THRESHOLD, AZ_DATA, SAMPLE_HTML, SAMPLE_DOCX, SAMPLE_TAR, \
@@ -48,7 +48,7 @@ class TestMain(unittest.TestCase):
     def test_use_filters_p(self) -> None:
         callback_mock = MagicMock()
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=True)
-        files_provider = [TextContentProvider(SAMPLES_PATH / "password_FALSE")]
+        files_provider = [TextContent(SAMPLES_PATH / "password_FALSE")]
         cred_sweeper.scan(files_provider, progress_callback=callback_mock)
         creds = cred_sweeper.credential_manager.get_credentials()
         self.assertEqual(0, len(creds))
@@ -59,7 +59,7 @@ class TestMain(unittest.TestCase):
     def test_use_filters_n(self) -> None:
         callback_mock = MagicMock()
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=False)
-        files_provider = [TextContentProvider(SAMPLES_PATH / "password_FALSE")]
+        files_provider = [TextContent(SAMPLES_PATH / "password_FALSE")]
         cred_sweeper.scan(files_provider, progress_callback=callback_mock)
         creds = cred_sweeper.credential_manager.get_credentials()
         self.assertEqual(3, len(creds))
@@ -129,7 +129,7 @@ class TestMain(unittest.TestCase):
     def test_scan_bytes_p(self) -> None:
         to_scan = b"line one\npassword='in_line_2'"
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, )
-        provider = ByteContentProvider(to_scan)
+        provider = ByteContent(to_scan)
         results = cred_sweeper.file_scan(provider)
         self.assertEqual(1, len(results))
         self.assertEqual("Password", results[0].rule_name)
@@ -141,7 +141,7 @@ class TestMain(unittest.TestCase):
     def test_scan_bytes_n(self) -> None:
         to_scan = "line one\npassword='in_line_2'".encode('utf-32')  # unsupported
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, )
-        provider = ByteContentProvider(to_scan)
+        provider = ByteContent(to_scan)
         results = cred_sweeper.file_scan(provider)
         self.assertEqual(0, len(results))
 
@@ -156,7 +156,7 @@ class TestMain(unittest.TestCase):
                 b'\tMTAwMDoxVKvgS4Y7K7UIXHqBmV50aWFs5sb2heWGb3dy\n',
                 b'%3DMTAwMDoxVKvgS4Y7K7UIXHqBmV50aWFs5sb2heWGb3dy%3B',
         ):
-            provider = ByteContentProvider(to_scan)
+            provider = ByteContent(to_scan)
             results = cred_sweeper.file_scan(provider)
             self.assertEqual(1, len(results), to_scan)
             self.assertEqual("Jira / Confluence PAT token", results[0].rule_name)
@@ -164,23 +164,23 @@ class TestMain(unittest.TestCase):
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def test_string_content_provider_n(self) -> None:
+    def test_string_content_n(self) -> None:
         random.seed(42)
         ascii_chars = string.digits + string.ascii_letters + string.punctuation + ' '
         text = ''.join(random.choice(ascii_chars) for _ in range(1 << 20))  # 1Mb dummy text
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, )
-        provider = StringContentProvider([text])
+        provider = StringContent([text])
         results = cred_sweeper.file_scan(provider)
         self.assertAlmostEqual(11, len(results), delta=7)  # various lines may look like tokens
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def test_string_content_provider_p(self) -> None:
+    def test_string_content_p(self) -> None:
         random.seed(42)
         ascii_chars = string.digits + string.ascii_letters + string.punctuation + ' '
         text = ''.join(random.choice(ascii_chars) for _ in range(1 << 20))  # 1Mb dummy text
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, confidence=Confidence.STRONG)
-        provider = StringContentProvider([text])
+        provider = StringContent([text])
         results = cred_sweeper.file_scan(provider)
         self.assertEqual(0, len(results))  # no strong confidence in random data
 
@@ -689,7 +689,7 @@ class TestMain(unittest.TestCase):
     def test_exclude_value_p(self) -> None:
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=True, exclude_values=["cackle!"])
         files = [SAMPLES_PATH / "password.gradle"]
-        files_providers = [TextContentProvider(file_path) for file_path in files]
+        files_providers = [TextContent(file_path) for file_path in files]
         self.assertEqual(0, len(cred_sweeper.files_scan(files_providers)))
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
@@ -697,7 +697,7 @@ class TestMain(unittest.TestCase):
     def test_exclude_value_n(self) -> None:
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=True, exclude_values=["abc"])
         files = [SAMPLES_PATH / "password.gradle"]
-        files_providers = [TextContentProvider(file_path) for file_path in files]
+        files_providers = [TextContent(file_path) for file_path in files]
         self.assertEqual(1, len(cred_sweeper.files_scan(files_providers)))
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
@@ -705,7 +705,7 @@ class TestMain(unittest.TestCase):
     def test_exclude_line_p(self) -> None:
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=True, exclude_lines=['password = "cackle!"'])
         files = [SAMPLES_PATH / "password.gradle"]
-        files_provider = [TextContentProvider(file_path) for file_path in files]
+        files_provider = [TextContent(file_path) for file_path in files]
         cred_sweeper.scan(files_provider, None)
         self.assertEqual(0, cred_sweeper.credential_manager.len_credentials())
 
@@ -714,7 +714,7 @@ class TestMain(unittest.TestCase):
     def test_exclude_line_n(self) -> None:
         cred_sweeper = CredSweeper(ml_threads_limit=self.jobs, use_filters=True, exclude_lines=["abc"])
         files = [SAMPLES_PATH / "password.gradle"]
-        files_provider = [TextContentProvider(file_path) for file_path in files]
+        files_provider = [TextContent(file_path) for file_path in files]
         cred_sweeper.scan(files_provider, None)
         self.assertEqual(1, cred_sweeper.credential_manager.len_credentials())
 

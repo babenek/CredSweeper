@@ -2,7 +2,7 @@ from typing import List
 
 import pytest
 
-from credsweeper.file_handler.string_content_provider import StringContentProvider
+from credsweeper.content.string_content import StringContent
 from .common import BaseTestRule
 
 
@@ -88,6 +88,6 @@ class TestEmptyPemKey:
 
     def test_scan_no_division_by_zero_exception_n(self, file_path: pytest.fixture, lines: pytest.fixture,
                                                   scanner: pytest.fixture) -> None:
-        provider = StringContentProvider(lines, file_path=file_path)
+        provider = StringContent(lines, file_path=file_path)
         scan_result = scanner.scan(provider)
         assert len(scan_result) == 0

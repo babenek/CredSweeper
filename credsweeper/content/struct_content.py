@@ -2,13 +2,13 @@ import logging
 from functools import cached_property
 from typing import Optional, Any, Generator
 
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 
 logger = logging.getLogger(__name__)
 
 
-class StructContentProvider(ContentProvider):
+class StructContent(AbstractContent):
     """Content provider to keep structured data"""
 
     def __init__(
@@ -27,12 +27,12 @@ class StructContentProvider(ContentProvider):
 
     @cached_property
     def data(self) -> bytes:
-        """data getter for StructContentProvider"""
+        """data getter for StructContent"""
         raise NotImplementedError(__name__)
 
     @cached_property
     def struct(self) -> Any:
-        """struct getter for StructContentProvider"""
+        """struct getter for StructContent"""
         return self.__struct
 
     def free(self) -> None:

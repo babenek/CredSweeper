@@ -2,7 +2,7 @@ import re
 import unittest
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
-from credsweeper.file_handler.analysis_target import AnalysisTarget
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.filters import ValueSealedSecretCheck
 from tests import AZ_STRING
 from tests.filters.conftest import LINE_VALUE_PATTERN, DUMMY_ANALYSIS_TARGET
