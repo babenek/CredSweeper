@@ -105,7 +105,7 @@ class AbstractScanner(ABC):
         logger.log(TRACE, "Start data_scan: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
                    recursive_limit_size, data_provider.file_path, data_provider.info)
 
-        if FilePathExtractor.is_find_by_ext_file(self.config, data_provider.file_type):
+        if self.config.find_by_ext and data_provider.file_type in self.config.find_by_ext_list:
             # Skip scanning file and makes fake candidate due the extension is suspicious
             dummy_candidate = Candidate.get_dummy_candidate(self.config, data_provider.file_path,
                                                             data_provider.file_type, data_provider.info,

@@ -442,7 +442,7 @@ class CredSweeper:
         start_time = time.perf_counter()
         logger.debug("Started scanning file: %s %s", content_provider.file_path, content_provider.info)
 
-        if FilePathExtractor.is_find_by_ext_file(self.config, content_provider.file_type):
+        if self.config.find_by_ext and content_provider.file_type in self.config.find_by_ext_list:
             # Skip the file scanning and create fake candidate because the extension is suspicious
             dummy_candidate = Candidate.get_dummy_candidate(self.config, content_provider.file_path,
                                                             content_provider.file_type, content_provider.info,

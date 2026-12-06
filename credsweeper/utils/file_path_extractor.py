@@ -51,20 +51,6 @@ class FilePathExtractor:
         return file_paths
 
     @staticmethod
-    def is_find_by_ext_file(config: Config, extension: str) -> bool:
-        """
-        Checks whether file has suspicious extension
-
-        Args:
-            config: Config
-            extension: str - may be only file name with extension
-
-        Return:
-            True when the feature is configured and the file extension matches
-        """
-        return config.find_by_ext and extension in config.find_by_ext_list
-
-    @staticmethod
     def check_exclude_file(config: Config, path: str) -> bool:
         """
         Checks whether file should be excluded
