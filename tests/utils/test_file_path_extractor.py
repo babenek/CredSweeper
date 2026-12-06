@@ -130,16 +130,15 @@ class TestFilePathExtractor(unittest.TestCase):
     @mock.patch("os.path.getsize")
     def test_check_file_size_p(self, mock_getsize) -> None:
         mock_getsize.return_value = parse_size("11MiB")
-        self.config.size_limit = parse_size("10MiB")
-        self.assertTrue(FilePathExtractor.check_file_size(self.config, ""))
+
+        self.assertTrue(FilePathExtractor.check_file_size("", parse_size("10MiB")))
 
     @mock.patch("os.path.getsize")
     def test_check_file_size_n(self, mock_getsize) -> None:
         mock_getsize.return_value = parse_size("11MiB")
         self.config.size_limit = None
-        self.assertFalse(FilePathExtractor.check_file_size(self.config, ""))
-        self.config.size_limit = parse_size("11MiB")
-        self.assertFalse(FilePathExtractor.check_file_size(self.config, ""))
+        self.assertFalse(FilePathExtractor.check_file_size(""))
+        self.assertFalse(FilePathExtractor.check_file_size("", parse_size("11MiB")))
 
     def test_get_file_paths_size_limit_n(self) -> None:
         # the file is over the size limit - it is skipped

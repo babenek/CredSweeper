@@ -35,7 +35,7 @@ class PatchesProvider(AbstractProvider):
         """Loads data from patch"""
         raw_patches = []
         for file_path in self.paths:
-            if FilePathExtractor.check_file_size(config, file_path):
+            if FilePathExtractor.check_file_size(file_path,config.size_limit):
                 continue
             if isinstance(file_path, (str, Path)):
                 raw_patches.append(Util.read_file(file_path))

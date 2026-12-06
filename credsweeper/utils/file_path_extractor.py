@@ -35,7 +35,7 @@ class FilePathExtractor:
         if os.path.isfile(_path):
             # suppose, the file is located outside and should be scanned
             if not FilePathExtractor.check_exclude_file(config, _path) \
-                    and not FilePathExtractor.check_file_size(config, _path):
+                    and not FilePathExtractor.check_file_size(_path, config.size_limit):
                 file_paths.append(_path)
         elif os.path.isdir(_path):
             for dirpath, _, filenames in os.walk(_path):
@@ -43,7 +43,8 @@ class FilePathExtractor:
                     file_path = os.path.join(f"{dirpath}", f"{filename}")
                     if FilePathExtractor.check_exclude_file(config, file_path) or os.path.islink(file_path):
                         continue
-                    if os.path.isfile(file_path) and not FilePathExtractor.check_file_size(config, file_path):
+                    if os.path.isfile(file_path) and not FilePathExtractor.check_file_size(file_path,
+                                                                                           config.size_limit):
                         file_paths.append(file_path)
         else:
             pass  # symbolic links and so on
@@ -98,15 +99,15 @@ class FilePathExtractor:
 
     @staticmethod
     def check_file_size(
-            config: Config,  #
             reference: Union[str, Path, io.BytesIO, Tuple[Union[str, Path], io.BytesIO]],  #
+            limit: int | None = None,  #
     ) -> bool:
         """
         Checks whether the file is over the size limit from configuration or less MIN_DATA_LEN
 
         Args:
-            config: Config
             reference: various types of a file reference
+            limit: the size limit
 
         Return:
             True when the file is oversize or less than MIN_DATA_LEN, or unsupported
@@ -126,8 +127,8 @@ class FilePathExtractor:
         if MIN_DATA_LEN > file_size:
             logger.debug("Size (%s) of the file '%s' is too small", file_size, path)
             return True
-        if isinstance(config.size_limit, int) and config.size_limit < file_size:
-            logger.warning("Size (%s) of the file '%s' is over limit (%s)", file_size, path, config.size_limit)
+        if isinstance(limit, int) and limit < file_size:
+            logger.warning("Size (%s) of the file '%s' is over limit (%s)", file_size, path, limit)
             return True
 
         return False
