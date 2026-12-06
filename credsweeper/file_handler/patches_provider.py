@@ -8,7 +8,7 @@ from credsweeper.config.config import Config
 from credsweeper.file_handler.abstract_provider import AbstractProvider
 from credsweeper.file_handler.content_provider import ContentProvider
 from credsweeper.file_handler.diff_content_provider import DiffContentProvider
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)

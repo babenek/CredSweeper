@@ -16,7 +16,7 @@ from credsweeper.common.constants import DiffRowType
 from credsweeper.config.config import Config
 from credsweeper.file_handler.abstract_provider import AbstractProvider
 from credsweeper.file_handler.byte_content_provider import ByteContentProvider
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from credsweeper.file_handler.files_provider import FilesProvider
 from credsweeper.file_handler.patches_provider import PatchesProvider
 from credsweeper.logger.logger import Logger

@@ -8,7 +8,7 @@ from git import Repo, InvalidGitRepositoryError, NoSuchPathError
 from credsweeper.config.config import Config
 from credsweeper.file_handler.abstract_provider import AbstractProvider
 from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from credsweeper.file_handler.text_content_provider import TextContentProvider
 
 logger = logging.getLogger(__name__)

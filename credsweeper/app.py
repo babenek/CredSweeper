@@ -27,7 +27,7 @@ from credsweeper.credentials.candidate_key import CandidateKey
 from credsweeper.credentials.credential_manager import CredentialManager
 from credsweeper.deep_scanner.deep_scanner import DeepScanner
 from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from credsweeper.file_handler.abstract_provider import AbstractProvider
 from credsweeper.ml_model.ml_validator import MlValidator
 from credsweeper.utils.util import Util

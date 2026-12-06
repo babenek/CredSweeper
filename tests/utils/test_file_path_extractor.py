@@ -8,7 +8,7 @@ from unittest import mock
 from humanfriendly import parse_size
 
 from credsweeper.config.config import Config
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from tests import AZ_STRING
 
 
