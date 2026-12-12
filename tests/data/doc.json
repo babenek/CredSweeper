@@ -370,8 +370,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -391,8 +391,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -412,8 +412,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -517,8 +517,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -580,8 +580,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -727,8 +727,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -782,8 +782,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -15454,8 +15454,29 @@
         "ml_probability": null,
         "line_data_list": [
             {
-                "line": "glcbt-1375_cgpAsnEmP-79kcfRLyK_",
+                "line": "glrtr-2CR8-1QmzPZwa_eVxiio # Runner authentication token if created via registration token",
                 "line_num": 6,
+                "path": "./tests/samples/gitlab_prefix_token",
+                "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "glrtr-2CR8-1QmzPZwa_eVxiio",
+                "value_start": 0,
+                "value_end": 26,
+                "entropy": 4.46967
+            }
+        ]
+    },
+    {
+        "rule": "Gitlab Prefix Token",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "glcbt-1375_cgpAsnEmP-79kcfRLyK_",
+                "line_num": 7,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15476,7 +15497,7 @@
         "line_data_list": [
             {
                 "line": "glcbt-0_c1k_AsgyRp4mP-Kcn8fL # CI/CD Job token",
-                "line_num": 7,
+                "line_num": 8,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15497,7 +15518,7 @@
         "line_data_list": [
             {
                 "line": "glptt-33276248c9748113e978392e5c074b7f974f8683 # Trigger token",
-                "line_num": 8,
+                "line_num": 9,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15518,7 +15539,7 @@
         "line_data_list": [
             {
                 "line": "glft-Aafqn5A31G-2VipZMh28 # Feed token",
-                "line_num": 9,
+                "line_num": 10,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15539,7 +15560,7 @@
         "line_data_list": [
             {
                 "line": "glimt-1jpqzsnw2n71om0r9kgt06os3 # Incoming mail token",
-                "line_num": 10,
+                "line_num": 11,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15560,7 +15581,7 @@
         "line_data_list": [
             {
                 "line": "glagent-ZQmgbRr-Ydu5YehnXCGiiSLxjd53EkFnYapS7A4TwyNE8Y2XVg # GitLab agent for Kubernetes token",
-                "line_num": 11,
+                "line_num": 12,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15581,7 +15602,7 @@
         "line_data_list": [
             {
                 "line": "_gitlab_session=8d2a78c080a3af1e6a4677be474432f2 # GitLab session cookies",
-                "line_num": 12,
+                "line_num": 13,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15602,7 +15623,7 @@
         "line_data_list": [
             {
                 "line": "glsoat-971om0ecn5A386r9k481 # SCIM Tokens",
-                "line_num": 13,
+                "line_num": 14,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15623,7 +15644,7 @@
         "line_data_list": [
             {
                 "line": "glffct-AnRWYdo3Si_Xm2Q6n7zu # Feature Flags Client token",
-                "line_num": 14,
+                "line_num": 15,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15644,7 +15665,7 @@
         "line_data_list": [
             {
                 "line": "glrtr-KZX7Mizo7RYFKh2JScz6aeqZ3WG8nxujE21QpZVIr # Registration runner token",
-                "line_num": 15,
+                "line_num": 16,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15665,7 +15686,7 @@
         "line_data_list": [
             {
                 "line": "glwt-G9dr9LJjGiSfBdxzDVyHi7vSdDcAftOmJ # Workspace token",
-                "line_num": 16,
+                "line_num": 17,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -15685,8 +15706,29 @@
         "ml_probability": null,
         "line_data_list": [
             {
-                "line": "GR1348941jG6xeSsmN8DFVKoyBYu2 # Runner registration token",
+                "line": "gljsrt-xeSsmNSf8DG9dr9LJjdDGiBdxzDVyHi7mJvScAftO # Job-scoped runner token",
                 "line_num": 18,
+                "path": "./tests/samples/gitlab_prefix_token",
+                "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "gljsrt-xeSsmNSf8DG9dr9LJjdDGiBdxzDVyHi7mJvScAftO",
+                "value_start": 0,
+                "value_end": 48,
+                "entropy": 4.82945
+            }
+        ]
+    },
+    {
+        "rule": "Gitlab Prefix Token",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "GR1348941jG6xeSsmN8DFVKoyBYu2 # Runner registration token",
+                "line_num": 19,
                 "path": "./tests/samples/gitlab_prefix_token",
                 "info": "FILE:./tests/samples/gitlab_prefix_token|TEXT",
                 "variable": null,
@@ -16824,6 +16866,69 @@
         ]
     },
     {
+        "rule": "LangSmith API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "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",
+                "line_num": 4,
+                "path": "./tests/samples/langsmith",
+                "info": "FILE:./tests/samples/langsmith|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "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",
+                "value_start": 0,
+                "value_end": 51,
+                "entropy": 3.98748
+            }
+        ]
+    },
+    {
+        "rule": "LangSmith API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "client = Client(\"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\")",
+                "line_num": 5,
+                "path": "./tests/samples/langsmith",
+                "info": "FILE:./tests/samples/langsmith|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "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",
+                "value_start": 17,
+                "value_end": 68,
+                "entropy": 4.08381
+            }
+        ]
+    },
+    {
+        "rule": "LangSmith API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "lsv2_tr_6d7918502fef008358515f60cc3b3ba9_49272defbd",
+                "line_num": 6,
+                "path": "./tests/samples/langsmith",
+                "info": "FILE:./tests/samples/langsmith|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "lsv2_tr_6d7918502fef008358515f60cc3b3ba9_49272defbd",
+                "value_start": 0,
+                "value_end": 51,
+                "entropy": 4.2895
+            }
+        ]
+    },
+    {
         "rule": "Linear API Key",
         "severity": "high",
         "confidence": "moderate",
@@ -16984,8 +17089,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -17081,8 +17186,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -25796,8 +25901,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -26292,8 +26397,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -26649,8 +26754,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -26830,8 +26935,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -27011,8 +27116,8 @@
         ]
     },
     {
-        "rule": "AWS Client ID",
-        "severity": "medium",
+        "rule": "AWS Identifier",
+        "severity": "low",
         "confidence": "moderate",
         "ml_probability": null,
         "line_data_list": [
@@ -27528,17 +27633,17 @@
         "ml_probability": null,
         "line_data_list": [
             {
-                "line": "xoxp-1-Mi0yLTM5MTgwOTU0ODI3NC0xMDUzMjc0NTg2MzIxLTQyMzYyMTI3NjY3ODktMzQyNTQ1OTI1NzAzOC1mZjYzNzljOTQwZDVlZDY0ZjJjZjNjODIwNTc4ZGNlYmU1ZTgzZGNjYzBlYmQ4OTU3NDE4NGFmOWI5ZDJjMWJl",
+                "line": "xoxe.xoxp-1-Mi0yLTM5MTgwOTU0ODI3NC0xMDUzMjc0NTg2MzIxLTQyMzYyMTI3NjY3ODktMzQyNTQ1OTI1NzAzOC1mZjYzNzljOTQwZDVlZDY0ZjJjZjNjODIwNTc4ZGNlYmU1ZTgzZGNjYzBlYmQ4OTU3NDE4NGFmOWI5ZDJjMWJl",
                 "line_num": 3,
                 "path": "./tests/samples/slack_token.hs",
                 "info": "FILE:./tests/samples/slack_token.hs|TEXT",
                 "variable": null,
                 "variable_start": -2,
                 "variable_end": -2,
-                "value": "xoxp-1-Mi0yLTM5MTgwOTU0ODI3NC0xMDUzMjc0NTg2MzIxLTQyMzYyMTI3NjY3ODktMzQyNTQ1OTI1NzAzOC1mZjYzNzljOTQwZDVlZDY0ZjJjZjNjODIwNTc4ZGNlYmU1ZTgzZGNjYzBlYmQ4OTU3NDE4NGFmOWI5ZDJjMWJl",
+                "value": "xoxe.xoxp-1-Mi0yLTM5MTgwOTU0ODI3NC0xMDUzMjc0NTg2MzIxLTQyMzYyMTI3NjY3ODktMzQyNTQ1OTI1NzAzOC1mZjYzNzljOTQwZDVlZDY0ZjJjZjNjODIwNTc4ZGNlYmU1ZTgzZGNjYzBlYmQ4OTU3NDE4NGFmOWI5ZDJjMWJl",
                 "value_start": 0,
-                "value_end": 171,
-                "entropy": 4.93756
+                "value_end": 176,
+                "entropy": 4.99557
             }
         ]
     },
@@ -29291,6 +29396,174 @@
         ]
     },
     {
+        "rule": "Toss Payments Secret Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "live_sk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9",
+                "line_num": 6,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "live_sk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9",
+                "value_start": 0,
+                "value_end": 40,
+                "entropy": 4.70306
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Secret Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "value = \"test_sk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDH\"",
+                "line_num": 7,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "test_sk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDH",
+                "value_start": 9,
+                "value_end": 65,
+                "entropy": 4.91674
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Secret Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "new PaymentClient(\"live_gsk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3\")",
+                "line_num": 8,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "live_gsk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3",
+                "value_start": 19,
+                "value_end": 92,
+                "entropy": 5.22367
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Secret Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "curl -u \"test_gsk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3KeUOtY3ypCYdEtNjy38SFStm8kQiPva9:\" https://api",
+                "line_num": 9,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "test_gsk_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3KeUOtY3ypCYdEtNjy38SFStm8kQiPva9",
+                "value_start": 9,
+                "value_end": 114,
+                "entropy": 5.14598
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Client Key",
+        "severity": "info",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "live_ck_KeUOtY3ypCYdEtNj",
+                "line_num": 10,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "live_ck_KeUOtY3ypCYdEtNj",
+                "value_start": 0,
+                "value_end": 24,
+                "entropy": 4.25163
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Client Key",
+        "severity": "info",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "value = \"test_ck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9\"",
+                "line_num": 11,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "test_ck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9",
+                "value_start": 9,
+                "value_end": 49,
+                "entropy": 4.63169
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Client Key",
+        "severity": "info",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "createPayment(\"live_gck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3\")",
+                "line_num": 12,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "live_gck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3",
+                "value_start": 15,
+                "value_end": 88,
+                "entropy": 5.25107
+            }
+        ]
+    },
+    {
+        "rule": "Toss Payments Client Key",
+        "severity": "info",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "test_gck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3K",
+                "line_num": 13,
+                "path": "./tests/samples/tosspayments",
+                "info": "FILE:./tests/samples/tosspayments|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "test_gck_KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3KeUOtY3ypCYdEtNjy38SFStm8kQiPva9Tol8qF2UmsTNPeDHW3QhgDBTbbJdXmD3K",
+                "value_start": 0,
+                "value_end": 138,
+                "entropy": 5.21962
+            }
+        ]
+    },
+    {
         "rule": "Tavily API Key",
         "severity": "high",
         "confidence": "strong",
@@ -29846,6 +30119,48 @@
                 "value_start": 0,
                 "value_end": 84,
                 "entropy": 5.35637
+            }
+        ]
+    },
+    {
+        "rule": "Xendit API Key",
+        "severity": "medium",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "xnd_development_V7h2CajbNp03iMkwHz9Yy6JrTQjCCPJDNs8cqmlQez7ktFPmaDmgLMRyLz1eFji",
+                "line_num": 2,
+                "path": "./tests/samples/xendit",
+                "info": "FILE:./tests/samples/xendit|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "xnd_development_V7h2CajbNp03iMkwHz9Yy6JrTQjCCPJDNs8cqmlQez7ktFPmaDmgLMRyLz1eFji",
+                "value_start": 0,
+                "value_end": 79,
+                "entropy": 5.39398
+            }
+        ]
+    },
+    {
+        "rule": "Xendit API Key",
+        "severity": "medium",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "xnd_production_HziM9Yy6JrTQjCCPJDNs8kwcqmlQez7ktFPmaDmgLMRyLz1eFjiV7h2CajbNp03",
+                "line_num": 3,
+                "path": "./tests/samples/xendit",
+                "info": "FILE:./tests/samples/xendit|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "xnd_production_HziM9Yy6JrTQjCCPJDNs8kwcqmlQez7ktFPmaDmgLMRyLz1eFjiV7h2CajbNp03",
+                "value_start": 0,
+                "value_end": 78,
+                "entropy": 5.44214
             }
         ]
     },

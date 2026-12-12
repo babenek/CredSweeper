@@ -268,8 +268,8 @@
     - code
     - doc
 
-- name: AWS Client ID
-  severity: medium
+- name: AWS Identifier
+  severity: low
   confidence: moderate
   type: pattern
   values:
@@ -796,7 +796,7 @@
   confidence: strong
   type: pattern
   values:
-    - (?P<value>(xapp|xox[a-z])\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])
+    - (?P<value>(xoxe\.)?(xapp|xox[a-z])\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])
   filter_type: TokenPattern
   min_line_len: 15
   required_substrings:
@@ -832,6 +832,40 @@
     - k_live_
     - k_test_
     - whsec_
+  target:
+    - code
+    - doc
+
+- name: Toss Payments Client Key
+  severity: info
+  confidence: strong
+  type: pattern
+  values:
+    - (?:^|/|[^\\0-9A-Za-z+_-]|\\[0abfnrtv]|(?:%|\\x)[0-9A-Fa-f]{2}|\\[0-7]{3}|\\[Uu][0-9A-Fa-f]{4}|\x1B\[[0-9;]{0,80}m)(?P<value>(live|test)_g?ck_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])
+  filter_type: GeneralPattern
+  min_line_len: 24
+  required_substrings:
+    - live_ck_
+    - test_ck_
+    - live_gck_
+    - test_gck_
+  target:
+    - code
+    - doc
+
+- name: Toss Payments Secret Key
+  severity: high
+  confidence: strong
+  type: pattern
+  values:
+    - (?:^|/|[^\\0-9A-Za-z+_-]|\\[0abfnrtv]|(?:%|\\x)[0-9A-Fa-f]{2}|\\[0-7]{3}|\\[Uu][0-9A-Fa-f]{4}|\x1B\[[0-9;]{0,80}m)(?P<value>(live|test)_g?sk_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])
+  filter_type: GeneralPattern
+  min_line_len: 24
+  required_substrings:
+    - live_sk_
+    - test_sk_
+    - live_gsk_
+    - test_gsk_
   target:
     - code
     - doc
@@ -943,7 +977,7 @@
   confidence: strong
   type: pattern
   values:
-    - (?P<value>pypi-[0-9A-Za-z_-]{150,255})
+    - (?P<value>pypi-[0-9A-Za-z_-]{150,512})
   filter_type: TokenPattern
   min_line_len: 155
   required_substrings:
@@ -1248,26 +1282,14 @@
   confidence: strong
   type: pattern
   values:
-    - (?P<value>(_gitlab_session=|GR1348941|gl(agent|soat|ffct|p[at]t|oas|cbt|imt|rtr|[dfrw]t)-)[0-9A-Za-z_-]{20,64}(\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])
+    - (?P<value>(_gitlab_session=|GR1348941|gl(agent|jsrt|soat|ffct|p[at]t|oas|cbt|imt|rtr?|[dfw]t)-)[0-9A-Za-z_-]{20,64}(\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])
   filter_type:
     - ValuePatternCheck
   min_line_len: 25
   required_substrings:
     - _gitlab_session=
     - GR1348941
-    - glagent-
-    - glsoat-
-    - glffct-
-    - glpat-
-    - gloas-
-    - glptt-
-    - glcbt-
-    - glimt-
-    - gldt-
-    - glft-
-    - glrt-
-    - glrtr-
-    - glwt-
+    - gl
   target:
     - code
     - doc
@@ -2171,6 +2193,22 @@
     - code
     - doc
 
+- name: Xendit API Key
+  severity: medium
+  confidence: strong
+  type: pattern
+  values:
+    - (?P<value>xnd_(development|production)_[0-9A-Za-z]{40,80})
+  filter_type:
+    - ValuePatternCheck
+    - ValueMorphemesCheck(5)
+  min_line_len: 38
+  required_substrings:
+    - xnd_
+  target:
+    - code
+    - doc
+
 - name: Postman Credentials
   severity: medium
   confidence: moderate
@@ -2226,6 +2264,20 @@
   min_line_len: 40
   required_substrings:
     - r8_
+  target:
+    - code
+    - doc
+
+- name: LangSmith API Key
+  severity: high
+  confidence: strong
+  type: pattern
+  values:
+    - (?P<value>lsv2_(pt|sk|tr)_[0-9a-f]{32}_[0-9a-f]{10})
+  filter_type: TokenPattern
+  min_line_len: 51
+  required_substrings:
+    - lsv2_
   target:
     - code
     - doc
