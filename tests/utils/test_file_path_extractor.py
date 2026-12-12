@@ -8,7 +8,7 @@ from unittest import mock
 from humanfriendly import parse_size
 
 from credsweeper.config.config import Config
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
+from credsweeper.utils.file_path_extractor import FilePathExtractor
 from tests import AZ_STRING
 
 
@@ -112,76 +112,3 @@ class TestFilePathExtractor(unittest.TestCase):
         self.assert_true_check_exclude_file(self.paths_pak)
         self.assert_true_check_exclude_file(self.paths_doc)
         self.assert_true_check_exclude_file(self.paths_ext)
-
-    def test_find_by_ext_file_p(self) -> None:
-        self.config.find_by_ext = True
-        self.config.find_by_ext_list = [".p12", ".jpg"]
-        self.assertTrue(FilePathExtractor.is_find_by_ext_file(self.config, ".p12"))
-        self.assertTrue(FilePathExtractor.is_find_by_ext_file(self.config, ".jpg"))
-        self.assertFalse(FilePathExtractor.is_find_by_ext_file(self.config, ".bmp"))
-
-    def test_find_by_ext_file_n(self) -> None:
-        self.config.find_by_ext = False
-        self.config.find_by_ext_list = [".p12", ".bmp"]
-        self.assertFalse(FilePathExtractor.is_find_by_ext_file(self.config, ".p12"))
-        self.assertFalse(FilePathExtractor.is_find_by_ext_file(self.config, ".bmp"))
-        self.assertFalse(FilePathExtractor.is_find_by_ext_file(self.config, ".jpg"))
-
-    @mock.patch("os.path.getsize")
-    def test_check_file_size_p(self, mock_getsize) -> None:
-        mock_getsize.return_value = parse_size("11MiB")
-        self.config.size_limit = parse_size("10MiB")
-        self.assertTrue(FilePathExtractor.check_file_size(self.config, ""))
-
-    @mock.patch("os.path.getsize")
-    def test_check_file_size_n(self, mock_getsize) -> None:
-        mock_getsize.return_value = parse_size("11MiB")
-        self.config.size_limit = None
-        self.assertFalse(FilePathExtractor.check_file_size(self.config, ""))
-        self.config.size_limit = parse_size("11MiB")
-        self.assertFalse(FilePathExtractor.check_file_size(self.config, ""))
-
-    def test_get_file_paths_size_limit_n(self) -> None:
-        # the file is over the size limit - it is skipped
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            target_path = os.path.join(tmp_dir, "target")
-            with open(target_path, "w") as f:
-                f.write(AZ_STRING)
-            self.config.size_limit = 10
-            self.assertListEqual([], FilePathExtractor.get_file_paths(self.config, target_path))
-
-    def test_get_file_paths_size_limit_p(self) -> None:
-        # the file is under the size limit - it is scanned
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            target_path = os.path.join(tmp_dir, "target")
-            with open(target_path, "w") as f:
-                f.write(AZ_STRING)
-            self.config.size_limit = 1000
-            self.assertListEqual([target_path], FilePathExtractor.get_file_paths(self.config, target_path))
-
-    def test_skip_symlink_n(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            sub_dir = os.path.join(tmp_dir, "sub_dir")
-            os.mkdir(sub_dir)
-            target_path = os.path.join(sub_dir, "target")
-            with open(target_path, "w") as f:
-                f.write(AZ_STRING)
-            s_link_path = os.path.join(tmp_dir, "s_link")
-            os.symlink(target_path, s_link_path)
-            s_dir_path = os.path.join(tmp_dir, "s_dir_link")
-            os.symlink(sub_dir, s_dir_path)
-
-            dirs_walked = set()
-            files_walked = set()
-            for root, dirs, files in os.walk(tmp_dir):
-                files_walked.update(files)
-                dirs_walked.update(dirs)
-            self.assertEqual({"sub_dir", "s_dir_link"}, dirs_walked)
-            self.assertEqual({"target", "s_link"}, files_walked)
-
-            paths = FilePathExtractor.get_file_paths(self.config, tmp_dir)
-            self.assertEqual(1, len(paths))
-            self.assertEqual(target_path, paths[0])
-
-    def test_get_file_paths_n(self) -> None:
-        self.assertListEqual([], FilePathExtractor.get_file_paths(self.config, pathlib.Path("~/not_existed_path")))

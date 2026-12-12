@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from credsweeper.common.constants import DiffRowType, UTF_8
 from credsweeper.config.config import Config
-from credsweeper.file_handler.patches_provider import PatchesProvider
+from credsweeper.provider.patches_provider import PatchesProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 from tests import SAMPLES_PATH

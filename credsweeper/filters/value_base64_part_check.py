@@ -6,8 +6,8 @@ from typing import Optional
 
 from credsweeper.common.constants import Chars
 from credsweeper.config.config import Config
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
-from credsweeper.file_handler.analysis_target import AnalysisTarget
 from credsweeper.filters.filter import Filter
 from credsweeper.filters.value_entropy_base64_check import ValueEntropyBase64Check
 from credsweeper.utils.util import Util

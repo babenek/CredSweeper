@@ -1,12 +1,12 @@
 import unittest
 
 from credsweeper.common.constants import DiffRowType
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.descriptor import Descriptor
-from credsweeper.file_handler.diff_content_provider import DiffContentProvider, DiffDict, DiffRowData
+from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.content.descriptor import Descriptor
+from credsweeper.content.diff_content import DiffContent, DiffDict, DiffRowData
 
 
-class TestDiffContentProvider(unittest.TestCase):
+class TestDiffContent(unittest.TestCase):
 
     def test_get_analysis_target_p(self) -> None:
         """Evaluate that added diff lines data correctly added to change_numbers"""
@@ -25,7 +25,7 @@ class TestDiffContentProvider(unittest.TestCase):
                 "hunk": 1
             })
         ]
-        content_provider = DiffContentProvider(file_path, DiffRowType.ADDED, diff)
+        content_provider = DiffContent(file_path, DiffRowType.ADDED, diff)
 
         analysis_targets = [x for x in content_provider.yield_analysis_target(0)]
 
@@ -55,7 +55,7 @@ class TestDiffContentProvider(unittest.TestCase):
                 "hunk": 1
             })
         ]
-        content_provider = DiffContentProvider(file_path, DiffRowType.ADDED, diff)
+        content_provider = DiffContent(file_path, DiffRowType.ADDED, diff)
 
         analysis_targets = [x for x in content_provider.yield_analysis_target(0)]
 
@@ -65,7 +65,7 @@ class TestDiffContentProvider(unittest.TestCase):
         """Evaluate that added diff lines data correctly added to change_numbers"""
         lines_data = [DiffRowData(DiffRowType.ADDED, 2, "new line")]
 
-        change_numbs, _all_lines = DiffContentProvider.parse_lines_data(DiffRowType.ADDED, lines_data)
+        change_numbs, _all_lines = DiffContent.parse_lines_data(DiffRowType.ADDED, lines_data)
 
         expected_numbs = [2]
 
@@ -75,7 +75,7 @@ class TestDiffContentProvider(unittest.TestCase):
         """Evaluate that deleted diff lines data correctly filtered for added change type"""
         lines_data = [DiffRowData(DiffRowType.DELETED, 2, "old line")]
 
-        change_numbs, _all_lines = DiffContentProvider.parse_lines_data(DiffRowType.ADDED, lines_data)
+        change_numbs, _all_lines = DiffContent.parse_lines_data(DiffRowType.ADDED, lines_data)
 
         expected_numbs = []
 
@@ -96,7 +96,7 @@ class TestDiffContentProvider(unittest.TestCase):
                 "hunk": 1
             })
         ]
-        provider = DiffContentProvider("file_path", DiffRowType.ADDED, diff)
+        provider = DiffContent("file_path", DiffRowType.ADDED, diff)
         self.assertEqual(2, len(provider.diff))
         provider.free()
         self.assertEqual(0, len(provider.diff))
@@ -105,7 +105,7 @@ class TestDiffContentProvider(unittest.TestCase):
 
     def test_data_n(self) -> None:
         with self.assertRaises(NotImplementedError):
-            _ = DiffContentProvider("file_path", DiffRowType.ADDED, []).data
+            _ = DiffContent("file_path", DiffRowType.ADDED, []).data
 
     def test_patch2files_diff_same_file_p(self) -> None:
         """Evaluate that changes of the same file from several patches in one series are all kept"""
@@ -129,11 +129,11 @@ class TestDiffContentProvider(unittest.TestCase):
             "+second_added",
             " x = 30",
         ]
-        added = DiffContentProvider.patch2files_diff(raw_patch, DiffRowType.ADDED)
+        added = DiffContent.patch2files_diff(raw_patch, DiffRowType.ADDED)
         self.assertListEqual(["c.py"], list(added.keys()))
         added_lines = [x["line"] for x in added["c.py"] if x["old"] is None]
         self.assertListEqual(["first_added", "second_added"], added_lines)
-        deleted = DiffContentProvider.patch2files_diff(raw_patch, DiffRowType.DELETED)
+        deleted = DiffContent.patch2files_diff(raw_patch, DiffRowType.DELETED)
         self.assertListEqual(["c.py"], list(deleted.keys()))
         deleted_lines = [x["line"] for x in deleted["c.py"] if x["new"] is None]
         self.assertListEqual(["x = 2", "x = 29"], deleted_lines)

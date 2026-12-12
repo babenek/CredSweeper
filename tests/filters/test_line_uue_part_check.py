@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from credsweeper.file_handler.analysis_target import AnalysisTarget
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.filters.line_uue_part_check import LineUUEPartCheck
 from tests.filters.conftest import LINE_VALUE_PATTERN, DUMMY_DESCRIPTOR
 from tests.test_utils.dummy_line_data import get_line_data

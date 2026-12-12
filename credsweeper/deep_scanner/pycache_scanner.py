@@ -4,9 +4,9 @@ from abc import ABC
 from typing import List, Optional, Generator, Tuple
 
 from credsweeper.common.constants import MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -150,17 +150,17 @@ class PycacheScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from binary"""
         try:
             candidates = []
             for offset, data in PycacheScanner.walk_pycache(data_provider.data, recursive_limit_size):
-                str_struct_provider = DataContentProvider(data=data,
-                                                          file_path=data_provider.file_path,
-                                                          file_type=data_provider.file_type,
-                                                          info=f"{data_provider.info}|PYCACHE:{offset}")
+                str_struct_provider = DataContent(data=data,
+                                                  file_path=data_provider.file_path,
+                                                  file_type=data_provider.file_type,
+                                                  info=f"{data_provider.info}|PYCACHE:{offset}")
                 pyc_candidates = self.recursive_scan(str_struct_provider, depth, recursive_limit_size)
                 candidates.extend(pyc_candidates)
             return candidates

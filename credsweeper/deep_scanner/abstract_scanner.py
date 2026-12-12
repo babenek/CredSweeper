@@ -12,18 +12,17 @@ from types import CodeType, EllipsisType
 from typing import List, Optional, Tuple, Any, Generator, Union
 
 from credsweeper.common.constants import RECURSIVE_SCAN_LIMITATION, MIN_DATA_LEN, DEFAULT_ENCODING, UTF_8, \
-    MIN_VALUE_LENGTH
+    MIN_VALUE_LENGTH, FIND_BY_EXT_RULE
 from credsweeper.config.config import Config
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.byte_content import ByteContent
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.diff_content import DiffContent
+from credsweeper.content.file_content import FileContent
+from credsweeper.content.lines_content import LinesContent
+from credsweeper.content.struct_content import StructContent
 from credsweeper.credentials.augment_candidates import augment_candidates
 from credsweeper.credentials.candidate import Candidate
-from credsweeper.file_handler.byte_content_provider import ByteContentProvider
-from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.diff_content_provider import DiffContentProvider
-from credsweeper.file_handler.file_path_extractor import FilePathExtractor
-from credsweeper.file_handler.string_content_provider import StringContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
-from credsweeper.file_handler.text_content_provider import TextContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.utils.util import Util
@@ -58,7 +57,7 @@ class AbstractScanner(ABC):
     @abstractmethod
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Abstract method to be defined in DeepScanner"""
@@ -66,7 +65,7 @@ class AbstractScanner(ABC):
 
     @staticmethod
     @abstractmethod
-    def get_deep_scanners(data_provider: DataContentProvider, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
+    def get_deep_scanners(data_provider: DataContent, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
         """Returns possibly scan methods for the data depends on content and fallback scanners"""
         raise NotImplementedError(__name__)
 
@@ -74,13 +73,13 @@ class AbstractScanner(ABC):
 
     def recursive_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int = 0,  #
             recursive_limit_size: int = 0) -> List[Candidate]:
         """Recursive function to scan files which might be containers like ZIP archives
 
             Args:
-                data_provider: DataContentProvider object may be a container
+                data_provider: DataContent object may be a container
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
         """
@@ -105,11 +104,11 @@ class AbstractScanner(ABC):
         logger.log(TRACE, "Start data_scan: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
                    recursive_limit_size, data_provider.file_path, data_provider.info)
 
-        if FilePathExtractor.is_find_by_ext_file(self.config, data_provider.file_type):
+        if self.config.find_by_ext and data_provider.file_type in self.config.find_by_ext_list:
             # Skip scanning file and makes fake candidate due the extension is suspicious
             dummy_candidate = Candidate.get_dummy_candidate(self.config, data_provider.file_path,
                                                             data_provider.file_type, data_provider.info,
-                                                            FilePathExtractor.FIND_BY_EXT_RULE)
+                                                            FIND_BY_EXT_RULE)
             candidates.append(dummy_candidate)
         else:
             new_candidates = self.deep_scan_with_fallback(data_provider, depth, recursive_limit_size)
@@ -204,14 +203,14 @@ class AbstractScanner(ABC):
 
     def structure_scan(
             self,  #
-            struct_provider: StructContentProvider,  #
+            struct_provider: StructContent,  #
             depth: int,  #
             recursive_limit_size: int,  #
             parent_key: str = '') -> List[Candidate]:
         """Recursive function to scan structured data
 
             Args:
-                struct_provider: DataContentProvider object may be a container
+                struct_provider: DataContent object may be a container
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
                 parent_key: upper key if matched a keyword
@@ -240,17 +239,17 @@ class AbstractScanner(ABC):
                 isinstance(key, str) and key and self.scanner.keywords_required_substrings_check(key.lower()))
             if isinstance(value, dict):
                 # recursive scan for not empty structured `value`
-                val_struct_provider = StructContentProvider(struct=value,
-                                                            file_path=struct_provider.file_path,
-                                                            file_type=struct_provider.file_type,
-                                                            info=f"{struct_provider.info}|DICT:{key}")
+                val_struct_provider = StructContent(struct=value,
+                                                    file_path=struct_provider.file_path,
+                                                    file_type=struct_provider.file_type,
+                                                    info=f"{struct_provider.info}|DICT:{key}")
                 new_candidates = self.structure_scan(val_struct_provider, depth, recursive_limit_size)
                 candidates.extend(new_candidates)
             elif isinstance(value, (list, tuple, frozenset, set)):
-                val_struct_provider = StructContentProvider(struct=value,
-                                                            file_path=struct_provider.file_path,
-                                                            file_type=struct_provider.file_type,
-                                                            info=f"{struct_provider.info}|SEQUENCE:{key}")
+                val_struct_provider = StructContent(struct=value,
+                                                    file_path=struct_provider.file_path,
+                                                    file_type=struct_provider.file_type,
+                                                    info=f"{struct_provider.info}|SEQUENCE:{key}")
                 new_candidates = self.structure_scan(val_struct_provider,
                                                      depth,
                                                      recursive_limit_size,
@@ -259,7 +258,7 @@ class AbstractScanner(ABC):
             elif isinstance(value, (bytes, bytearray)):
                 # recursive data scan
                 if MIN_DATA_LEN <= len(value):
-                    bytes_struct_provider = DataContentProvider(
+                    bytes_struct_provider = DataContent(
                         data=bytes(value) if isinstance(value, bytearray) else value,
                         file_path=struct_provider.file_path,
                         file_type=struct_provider.file_type,
@@ -275,10 +274,10 @@ class AbstractScanner(ABC):
                     # recursive scan only for data which may be decoded at least
                     with contextlib.suppress(UnicodeError):
                         data = stripped_value.encode(encoding=DEFAULT_ENCODING, errors='strict')
-                        str_struct_provider = DataContentProvider(data=data,
-                                                                  file_path=struct_provider.file_path,
-                                                                  file_type=struct_provider.file_type,
-                                                                  info=f"{struct_provider.info}|STRING:{key}")
+                        str_struct_provider = DataContent(data=data,
+                                                          file_path=struct_provider.file_path,
+                                                          file_type=struct_provider.file_type,
+                                                          info=f"{struct_provider.info}|STRING:{key}")
                         new_candidates = self.recursive_scan(str_struct_provider, depth, recursive_limit_size)
                         candidates.extend(new_candidates)
                 if keyword_match and MIN_VALUE_LENGTH <= len(stripped_value):
@@ -287,10 +286,10 @@ class AbstractScanner(ABC):
                 logger.warning("Not supported type:%s value(%s)", str(type(value)), str(value))
 
         if augmented_lines_for_keyword_rules:
-            str_provider = StringContentProvider(augmented_lines_for_keyword_rules,
-                                                 file_path=struct_provider.file_path,
-                                                 file_type=struct_provider.file_type,
-                                                 info=f"{struct_provider.info}|KEYWORD")
+            str_provider = LinesContent(augmented_lines_for_keyword_rules,
+                                        file_path=struct_provider.file_path,
+                                        file_type=struct_provider.file_type,
+                                        info=f"{struct_provider.info}|KEYWORD")
             new_candidates = self.scanner.scan(str_provider)
             augment_candidates(candidates, new_candidates)
 
@@ -298,12 +297,12 @@ class AbstractScanner(ABC):
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def deep_scan_with_fallback(self, data_provider: DataContentProvider, depth: int,
+    def deep_scan_with_fallback(self, data_provider: DataContent, depth: int,
                                 recursive_limit_size: int) -> List[Candidate]:
         """Scans with deep scanners and fallback scanners if possible
 
             Args:
-                data_provider: DataContentProvider with raw data
+                data_provider: DataContent with raw data
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
 
@@ -334,13 +333,13 @@ class AbstractScanner(ABC):
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
     def scan(self,
-             content_provider: ContentProvider,
+             content_provider: AbstractContent,
              depth: int,
              recursive_limit_size: Optional[int] = None) -> List[Candidate]:
         """Initial scan method to launch recursive scan. Skips ByteScanner to prevent extra scan
 
             Args:
-                content_provider: ContentProvider that might contain raw data
+                content_provider: AbstractContent that might contain raw data
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
         """
@@ -348,11 +347,11 @@ class AbstractScanner(ABC):
             recursive_limit_size = RECURSIVE_SCAN_LIMITATION
         candidates: List[Candidate] = []
         data: Optional[bytes] = None
-        if isinstance(content_provider, (TextContentProvider, ByteContentProvider)):
+        if isinstance(content_provider, (FileContent, ByteContent)):
             # Feature to scan files which might be containers
             data = content_provider.data
             info = f"FILE:{content_provider.file_path}"
-        elif isinstance(content_provider, DiffContentProvider) and content_provider.diff:
+        elif isinstance(content_provider, DiffContent) and content_provider.diff:
             candidates = self.scanner.scan(content_provider)
             # Feature to scan binary diffs
             diff = content_provider.diff[0].get("line")
@@ -365,10 +364,10 @@ class AbstractScanner(ABC):
             info = "NA"
 
         if data:
-            data_provider = DataContentProvider(data=data,
-                                                file_path=content_provider.file_path,
-                                                file_type=Util.get_type(content_provider.file_path),
-                                                info=content_provider.info or info)
+            data_provider = DataContent(data=data,
+                                        file_path=content_provider.file_path,
+                                        file_type=Util.get_type(content_provider.file_path),
+                                        info=content_provider.info or info)
             new_candidates = self.deep_scan_with_fallback(data_provider, depth, recursive_limit_size - len(data))
             augment_candidates(candidates, new_candidates)
         return candidates

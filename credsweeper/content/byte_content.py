@@ -3,17 +3,14 @@ import re
 from functools import cached_property
 from typing import List, Optional, Generator
 
-from typing_extensions import deprecated
-
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
 
 
-@deprecated("This class will be removed from the public exports and refactored in a future release.")
-class ByteContentProvider(ContentProvider):
+class ByteContent(AbstractContent):
     """Allow to scan byte sequence instead of extra reading a file"""
 
     # protobuf unknown data may be not recognized
@@ -36,7 +33,7 @@ class ByteContentProvider(ContentProvider):
 
     @cached_property
     def data(self) -> Optional[bytes]:
-        """data RO getter for ByteContentProvider"""
+        """data RO getter for ByteContent"""
         return self.__data
 
     def free(self) -> None:
@@ -50,11 +47,11 @@ class ByteContentProvider(ContentProvider):
 
     @cached_property
     def lines(self) -> List[str]:
-        """lines RO getter for ByteContentProvider"""
+        """lines RO getter for ByteContent"""
         if self.__lines is None:
             text = Util.decode_text(self.__data)
             if text is None:
-                if not self.info.endswith("|BASE64|TEXT") and not ByteContentProvider.PROTO_RAW.fullmatch(self.info):
+                if not self.info.endswith("|BASE64|TEXT") and not ByteContent.PROTO_RAW.fullmatch(self.info):
                     if isinstance(self.__data, (bytes, bytearray)):
                         # avoid extra warnings for the hypothesis
                         logger.warning("Binary data(%d) detected %s %s %s", len(self.__data), self.file_path, self.info,

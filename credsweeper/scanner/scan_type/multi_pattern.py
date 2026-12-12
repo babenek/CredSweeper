@@ -4,8 +4,8 @@ from typing import List
 
 from credsweeper.common.constants import RuleType, MAX_LINE_LENGTH
 from credsweeper.config.config import Config
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.candidate import Candidate
-from credsweeper.file_handler.analysis_target import AnalysisTarget
 from credsweeper.filters import ValueSearchCheck
 from credsweeper.filters.filter import Filter
 from credsweeper.rules.rule import Rule

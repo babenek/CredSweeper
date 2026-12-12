@@ -4,11 +4,10 @@ from functools import cached_property
 from typing import List, Tuple, Generator, TypedDict, Optional, Union, Any, Dict, cast
 
 import whatthepatch
-from typing_extensions import deprecated
 
 from credsweeper.common.constants import DiffRowType
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -32,8 +31,7 @@ class DiffRowData:
     line: str
 
 
-@deprecated("This class will be removed from the public exports and refactored in a future release.")
-class DiffContentProvider(ContentProvider):
+class DiffContent(AbstractContent):
     """Provide data from a single `.patch` file.
 
     Parameters:
@@ -61,12 +59,12 @@ class DiffContentProvider(ContentProvider):
 
     @cached_property
     def data(self) -> bytes:
-        """data getter for DiffContentProvider"""
+        """data getter for DiffContent"""
         raise NotImplementedError(__name__)
 
     @cached_property
     def diff(self) -> List[DiffDict]:
-        """diff getter for DiffContentProvider"""
+        """diff getter for DiffContent"""
         return self.__diff
 
     def free(self) -> None:
@@ -199,11 +197,11 @@ class DiffContentProvider(ContentProvider):
         rows_data = []
         # process diff to restore lines and their positions
         for change in changes:
-            if DiffContentProvider.wrong_change(change):
+            if DiffContent.wrong_change(change):
                 continue
             if text := change["line"]:
                 if isinstance(text, str):
-                    diff_rows = DiffContentProvider.preprocess_diff_rows(change.get("new"), change.get("old"), text)
+                    diff_rows = DiffContent.preprocess_diff_rows(change.get("new"), change.get("old"), text)
                     rows_data.extend(diff_rows)
                 elif isinstance(text, (bytes, bytearray)):
                     logger.warning("The feature is available with the deep scan option")
@@ -224,6 +222,6 @@ class DiffContentProvider(ContentProvider):
             list of analysis targets of every row of file diff corresponding to change type "self.change_type"
 
         """
-        lines_data = DiffContentProvider.preprocess_file_diff(self.__diff)
+        lines_data = DiffContent.preprocess_file_diff(self.__diff)
         change_numbs, all_lines = self.parse_lines_data(self.__change_type, lines_data)
         return self.lines_to_targets(min_len, all_lines, change_numbs)

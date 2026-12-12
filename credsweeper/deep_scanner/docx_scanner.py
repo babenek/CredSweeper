@@ -11,10 +11,10 @@ from docx.table import _Cell, Table
 from docx.text.paragraph import Paragraph
 from lxml.etree import _Element
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ class DocxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan DOCX text with splitting by lines"""
@@ -99,10 +99,10 @@ class DocxScanner(AbstractScanner, ABC):
             docx_lines.extend(sorted(list(header_lines_set)))
             docx_lines.extend(sorted(list(footer_lines_set)))
 
-            string_data_provider = StringContentProvider(lines=docx_lines,
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|DOCX")
+            string_data_provider = LinesContent(lines=docx_lines,
+                                                file_path=data_provider.file_path,
+                                                file_type=data_provider.file_type,
+                                                info=f"{data_provider.info}|DOCX")
             docx_candidates = self.scanner.scan(string_data_provider)
             return docx_candidates
 

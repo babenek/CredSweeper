@@ -6,11 +6,11 @@ from typing import List, Optional, Tuple
 from lxml import etree
 
 from credsweeper.common.constants import MAX_LINE_LENGTH, DEFAULT_PATTERN_LEN
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
+from credsweeper.content.struct_content import StructContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -74,24 +74,24 @@ class XmlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as XML text and scan as text lines"""
         try:
             if 0 == depth:
                 lines, line_numbers = self.represent_xml_as_text(data_provider.lines)
-                str_provider = StringContentProvider(lines=lines,
-                                                     line_numbers=line_numbers,
+                str_provider = LinesContent(lines=lines,
+                                            line_numbers=line_numbers,
+                                            file_path=data_provider.file_path,
+                                            file_type=data_provider.file_type,
+                                            info=f"{data_provider.info}|XML")
+                return self.scanner.scan(str_provider)
+            if structure := self.represent_xml_as_structure(data_provider.lines):
+                struct_data_provider = StructContent(struct=structure,
                                                      file_path=data_provider.file_path,
                                                      file_type=data_provider.file_type,
                                                      info=f"{data_provider.info}|XML")
-                return self.scanner.scan(str_provider)
-            if structure := self.represent_xml_as_structure(data_provider.lines):
-                struct_data_provider = StructContentProvider(struct=structure,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|XML")
                 new_limit = recursive_limit_size - len(data_provider.data)
                 return self.structure_scan(struct_data_provider, depth, new_limit)
         except etree.XMLSyntaxError as xml_exc:

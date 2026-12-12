@@ -11,7 +11,7 @@ else:
 
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
+from credsweeper.content.data_content import DataContent
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +91,7 @@ class ZstdScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Decompress data from zstd archive and launch recursive_scan for the result"""
@@ -104,11 +104,11 @@ class ZstdScanner(AbstractScanner, ABC):
             else:
                 file_type = data_provider.file_type
             if decompressed := ZstdScanner.decompress(recursive_limit_size, data_provider.data):
-                zstd_content_provider = DataContentProvider(data=decompressed,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=file_type,
-                                                            info=f"{data_provider.info}|ZSTD")
-                zstd_candidates = self.recursive_scan(zstd_content_provider, depth, recursive_limit_size)
+                zstd_content = DataContent(data=decompressed,
+                                           file_path=data_provider.file_path,
+                                           file_type=file_type,
+                                           info=f"{data_provider.info}|ZSTD")
+                zstd_candidates = self.recursive_scan(zstd_content, depth, recursive_limit_size)
                 return zstd_candidates
         except ZstdScannerException as exc:
             logger.debug("%s:%s", exc, data_provider.descriptor)

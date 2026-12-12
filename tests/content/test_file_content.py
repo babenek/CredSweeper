@@ -2,18 +2,18 @@ import os
 import tempfile
 import unittest
 
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.descriptor import Descriptor
-from credsweeper.file_handler.text_content_provider import TextContentProvider
+from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.content.descriptor import Descriptor
+from credsweeper.content.file_content import FileContent
 from tests import SAMPLES_PATH
 
 
-class TestTextContentProvider(unittest.TestCase):
+class TestTextContent(unittest.TestCase):
 
     def test_get_analysis_target_p(self) -> None:
         """Evaluate that lines data correctly extracted from file"""
         target_path = SAMPLES_PATH / "password.gradle"
-        content_provider = TextContentProvider(target_path)
+        content_provider = TextContent(target_path)
 
         analysis_targets = [x for x in content_provider.yield_analysis_target(0)]
 
@@ -27,7 +27,7 @@ class TestTextContentProvider(unittest.TestCase):
         self.assertEqual(expected_target.line, target.line)
 
         target_path = SAMPLES_PATH / "xml_password.xml"
-        content_provider = TextContentProvider(target_path)
+        content_provider = TextContent(target_path)
 
         analysis_targets = [x for x in content_provider.yield_analysis_target(0)]
 
@@ -56,7 +56,7 @@ class TestTextContentProvider(unittest.TestCase):
             with open(target_path, "w") as f:
                 f.write("<password>crackle!</worng_grammar>")
 
-            content_provider = TextContentProvider(target_path)
+            content_provider = TextContent(target_path)
 
             analysis_targets = [x for x in content_provider.yield_analysis_target(0)]
 
@@ -70,7 +70,7 @@ class TestTextContentProvider(unittest.TestCase):
             self.assertEqual(expected_target.line, target.line)
 
     def test_free_n(self) -> None:
-        provider = TextContentProvider("dummy")
+        provider = TextContent("dummy")
         provider.free()
         self.assertListEqual([], provider.lines)
         provider.free()

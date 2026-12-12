@@ -5,10 +5,10 @@ from typing import List, Optional
 
 from pptx import Presentation
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class PptxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan pptx text elements for all slides"""
@@ -40,10 +40,10 @@ class PptxScanner(AbstractScanner, ABC):
                     if shape.has_text_frame:
                         for paragraph in shape.text_frame.paragraphs:
                             pptx_lines.append(paragraph.text)
-                string_data_provider = StringContentProvider(lines=pptx_lines,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|PPTX:{line_num}")
+                string_data_provider = LinesContent(lines=pptx_lines,
+                                                    file_path=data_provider.file_path,
+                                                    file_type=data_provider.file_type,
+                                                    info=f"{data_provider.info}|PPTX:{line_num}")
                 pptx_candidates = self.scanner.scan(string_data_provider)
                 candidates.extend(pptx_candidates)
             return candidates

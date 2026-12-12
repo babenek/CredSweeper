@@ -4,17 +4,14 @@ from functools import cached_property
 from pathlib import Path
 from typing import List, Optional, Union, Tuple, Generator
 
-from typing_extensions import deprecated
-
-from credsweeper.file_handler.analysis_target import AnalysisTarget
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
 
 
-@deprecated("This class will be removed from the public exports and refactored in a future release.")
-class TextContentProvider(ContentProvider):
+class FileContent(AbstractContent):
     """Provide access to analysis targets for full-text file scanning.
 
     Parameters:
@@ -34,7 +31,7 @@ class TextContentProvider(ContentProvider):
 
     @cached_property
     def data(self) -> Optional[bytes]:
-        """data RO getter for TextContentProvider"""
+        """data RO getter for FileContent"""
         if self.__data is None:
             if isinstance(self.__io, io.BytesIO) and self.__io:
                 self.__data = self.__io.read()
@@ -55,7 +52,7 @@ class TextContentProvider(ContentProvider):
 
     @cached_property
     def lines(self) -> Optional[List[str]]:
-        """lines getter for TextContentProvider"""
+        """lines getter for FileContent"""
         if self.__lines is None:
             text = Util.decode_text(self.data)
             if isinstance(text, str):

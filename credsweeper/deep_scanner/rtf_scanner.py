@@ -4,10 +4,10 @@ from typing import List, Optional
 
 from striprtf import striprtf
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -34,15 +34,15 @@ class RtfScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scans data as RTF"""
         try:
-            string_data_provider = StringContentProvider(lines=RtfScanner.get_lines(data_provider.text),
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|RTF")
+            string_data_provider = LinesContent(lines=RtfScanner.get_lines(data_provider.text),
+                                                file_path=data_provider.file_path,
+                                                file_type=data_provider.file_type,
+                                                info=f"{data_provider.info}|RTF")
             rtf_candidates = self.scanner.scan(string_data_provider)
             return rtf_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

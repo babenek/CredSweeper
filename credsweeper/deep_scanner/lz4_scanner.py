@@ -4,9 +4,9 @@ from typing import List, Optional
 
 import lz4.frame
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -49,17 +49,17 @@ class LZ4Scanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Inflate data from lz4 compressed and launches recursive_scan"""
         try:
             if decompressed := LZ4Scanner.decompress(recursive_limit_size, data_provider.data):
-                lz4_content_provider = DataContentProvider(data=decompressed,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|LZ4:{len(decompressed)}")
-                lz4_candidates = self.recursive_scan(lz4_content_provider, depth, recursive_limit_size)
+                lz4_content = DataContent(data=decompressed,
+                                          file_path=data_provider.file_path,
+                                          file_type=data_provider.file_type,
+                                          info=f"{data_provider.info}|LZ4:{len(decompressed)}")
+                lz4_candidates = self.recursive_scan(lz4_content, depth, recursive_limit_size)
                 return lz4_candidates
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught

@@ -3,6 +3,7 @@ from typing import List, Any, Tuple, Sequence
 
 from credsweeper.common.constants import MIN_DATA_LEN
 from credsweeper.config.config import Config
+from credsweeper.content.data_content import DataContent
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.deep_scanner.arsc_scanner import ArscScanner
 from credsweeper.deep_scanner.bzip2_scanner import Bzip2Scanner
@@ -53,7 +54,6 @@ from credsweeper.deep_scanner.yaml_scanner import YamlScanner
 from credsweeper.deep_scanner.zip_scanner import ZipScanner
 from credsweeper.deep_scanner.zlib_scanner import ZlibScanner
 from credsweeper.deep_scanner.zstd_scanner import ZstdScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.utils.magic_detector import MagicDetector
 from credsweeper.utils.util import Util
@@ -149,7 +149,7 @@ class DeepScanner(
         return None
 
     @staticmethod
-    def get_deep_scanners(data_provider: DataContentProvider, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
+    def get_deep_scanners(data_provider: DataContent, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
         """Returns possibly scan methods for the data depends on content and fallback scanners"""
         deep_scanners: List[Any] = []
         fallback_scanners: List[Any] = []

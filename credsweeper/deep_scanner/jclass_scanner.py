@@ -5,10 +5,10 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.common.constants import UTF_8
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.struct_content import StructContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ class JclassScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from binary"""
@@ -71,12 +71,12 @@ class JclassScanner(AbstractScanner, ABC):
             minor = JclassScanner.u2(stream)
             major = JclassScanner.u2(stream)
             constants = JclassScanner.get_utf8_constants(stream)
-            struct_content_provider = StructContentProvider(struct=constants,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=data_provider.file_type,
-                                                            info=f"{data_provider.info}|Java.{major}.{minor}")
+            struct_content = StructContent(struct=constants,
+                                           file_path=data_provider.file_path,
+                                           file_type=data_provider.file_type,
+                                           info=f"{data_provider.info}|Java.{major}.{minor}")
             new_limit = recursive_limit_size - sum(len(x) for x in constants)
-            candidates = self.structure_scan(struct_content_provider, depth, new_limit)
+            candidates = self.structure_scan(struct_content, depth, new_limit)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback

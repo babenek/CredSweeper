@@ -7,34 +7,34 @@ from typing import List
 
 from credsweeper.app import CredSweeper
 from credsweeper.credentials.candidate import Candidate
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.files_provider import FilesProvider
+from credsweeper.content.data_content import DataContent
+from credsweeper.provider.files_provider import FilesProvider
 from tests import SAMPLES_FILES_COUNT, SAMPLES_PATH, AZ_DATA, SAMPLE_ZIP
 from tests.file_handler.zip_bomb_1 import zb1
 from tests.file_handler.zip_bomb_2 import zb2
 
 
-class DataContentProviderTest(unittest.TestCase):
+class DataContentTest(unittest.TestCase):
     WRONG_ZIP_FILE = b"PK\003\004_WRONG_ZIP_FILE"
 
     def test_scan_wrong_provider_n(self) -> None:
-        content_provider = DataContentProvider(b"dummy", "dummy")
+        content_provider = DataContent(b"dummy", "dummy")
         cs = CredSweeper(json_filename="dummy")
         with self.assertRaises(NotImplementedError):
             cs.file_scan(content_provider)
 
     def test_scan_bottom_reach_n(self) -> None:
-        content_provider = DataContentProvider(self.WRONG_ZIP_FILE, "dummy")
+        content_provider = DataContent(self.WRONG_ZIP_FILE, "dummy")
         cs = CredSweeper(json_filename="dummy")
         self.assertEqual(0, len(cs.deep_scanner.recursive_scan(content_provider, 0, 1 << 16)))
 
     def test_scan_wrong_zip_data_n(self) -> None:
-        content_provider = DataContentProvider(self.WRONG_ZIP_FILE, "dummy")
+        content_provider = DataContent(self.WRONG_ZIP_FILE, "dummy")
         cs = CredSweeper(json_filename="dummy")
         self.assertEqual(0, len(cs.deep_scanner.recursive_scan(content_provider, 1, 1 << 16)))
 
     def test_scan_empty_zip_n(self) -> None:
-        content_provider = DataContentProvider(
+        content_provider = DataContent(
             b'PK\x05\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', "dummy")
         cs = CredSweeper(json_filename="dummy")
         self.assertEqual(0, len(cs.deep_scanner.recursive_scan(content_provider, 1, 1 << 16)))
@@ -123,30 +123,30 @@ class DataContentProviderTest(unittest.TestCase):
 
     def test_scan_zipfile_size_limit_n(self) -> None:
         cs = CredSweeper()
-        content_provider = DataContentProvider(open(SAMPLE_ZIP, "rb").read(), SAMPLE_ZIP)
+        content_provider = DataContent(open(SAMPLE_ZIP, "rb").read(), SAMPLE_ZIP)
         self.assertEqual(0, len(cs.deep_scanner.recursive_scan(content_provider, 7, 2048)))
 
     def test_scan_zipfile_size_limit_p(self) -> None:
         cs = CredSweeper()
-        content_provider = DataContentProvider(open(SAMPLE_ZIP, "rb").read(), SAMPLE_ZIP)
+        content_provider = DataContent(open(SAMPLE_ZIP, "rb").read(), SAMPLE_ZIP)
         self.assertEqual(1, len(cs.deep_scanner.recursive_scan(content_provider, 7, 65536)))
 
     def test_scan_zipfile_bomb_1_n(self) -> None:
         # create with depth to remove *.zip extension
         cs = CredSweeper(depth=2)
-        content_provider = DataContentProvider(zb1, "zip_bomb_1")
+        content_provider = DataContent(zb1, "zip_bomb_1")
         res_1 = cs.deep_scanner.recursive_scan(content_provider, 2, 1 << 30)
         self.assertEqual(0, len(res_1))
 
     def test_scan_zipfile_bomb_2_n(self) -> None:
         # create with depth to remove *.zip extension
         cs = CredSweeper(depth=4)
-        content_provider = DataContentProvider(zb2, "zip_bomb_2")
+        content_provider = DataContent(zb2, "zip_bomb_2")
         res_2 = cs.deep_scanner.recursive_scan(content_provider, 16, 1 << 16)
         self.assertEqual(0, len(res_2))
 
     def test_free_n(self) -> None:
-        provider = DataContentProvider(AZ_DATA)
+        provider = DataContent(AZ_DATA)
         self.assertEqual(AZ_DATA, provider.data)
         provider.free()
         self.assertIsNone(provider.data)

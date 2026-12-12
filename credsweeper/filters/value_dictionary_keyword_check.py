@@ -2,8 +2,8 @@ from typing import Optional, Tuple, List
 
 from credsweeper.common import static_keyword_checklist
 from credsweeper.config.config import Config
+from credsweeper.content.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
-from credsweeper.file_handler.analysis_target import AnalysisTarget
 from credsweeper.filters.filter import Filter
 
 
