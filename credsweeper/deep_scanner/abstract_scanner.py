@@ -13,6 +13,7 @@ from typing import List, Optional, Tuple, Any, Generator, Union
 
 from credsweeper.common.constants import RECURSIVE_SCAN_LIMITATION, MIN_DATA_LEN, DEFAULT_ENCODING, UTF_8, \
     MIN_VALUE_LENGTH, FIND_BY_EXT_RULE
+from credsweeper.common.file_helpers import should_find_by_extension
 from credsweeper.config.config import Config
 from credsweeper.content.abstract_content import AbstractContent
 from credsweeper.content.byte_content import ByteContent
@@ -104,7 +105,7 @@ class AbstractScanner(ABC):
         logger.log(TRACE, "Start data_scan: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
                    recursive_limit_size, data_provider.file_path, data_provider.info)
 
-        if self.config.find_by_ext and data_provider.file_type in self.config.find_by_ext_list:
+        if should_find_by_extension(self.config, data_provider.file_type):
             # Skip scanning file and makes fake candidate due the extension is suspicious
             dummy_candidate = Candidate.get_dummy_candidate(self.config, data_provider.file_path,
                                                             data_provider.file_type, data_provider.info,

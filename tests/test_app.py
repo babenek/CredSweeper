@@ -289,7 +289,7 @@ class TestMain(unittest.TestCase):
             cred_sweeper.run(content_provider=content_provider)
             credentials = cred_sweeper.credential_manager.get_credentials()
             self.assertEqual(len(ext_list), len(credentials))
-            self.assertTrue(all("Suspicious File Extension" == x.rule_name for x in credentials))
+            self.assertTrue(all(FIND_BY_EXT_RULE == x.rule_name for x in credentials))
             # aux checks - only 1/3 of all files will be found by extension
             test_files_number = len(os.listdir(tmp_dir))
             self.assertEqual(len(ext_list), test_files_number // 3)

@@ -175,4 +175,4 @@ PPK_BEGIN_PATTERN = "PuTTY-User-Key-File-"
 MIN_DATA_LEN = 8
 
 # the rule name for option --find_by_ext
-FIND_BY_EXT_RULE = "Suspicious File Extension"
+FIND_BY_EXT_RULE = "Extension match"
