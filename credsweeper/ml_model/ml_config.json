@@ -231,6 +231,7 @@
                     "key_id",
                     "label",
                     "length",
+                    "location",
                     "md5",
                     "manager",
                     "mock",
