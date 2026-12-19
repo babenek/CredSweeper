@@ -157,11 +157,11 @@ class PycacheScanner(AbstractScanner, ABC):
         try:
             candidates = []
             for offset, data in PycacheScanner.walk_pycache(data_provider.data, recursive_limit_size):
-                str_struct_provider = DataContent(data=data,
-                                                  file_path=data_provider.file_path,
-                                                  file_type=data_provider.file_type,
-                                                  info=f"{data_provider.info}|PYCACHE:{offset}")
-                pyc_candidates = self.recursive_scan(str_struct_provider, depth, recursive_limit_size)
+                str_structure_content = DataContent(data=data,
+                                                    file_path=data_provider.file_path,
+                                                    file_type=data_provider.file_type,
+                                                    info=f"{data_provider.info}|PYCACHE:{offset}")
+                pyc_candidates = self.recursive_scan(str_structure_content, depth, recursive_limit_size)
                 candidates.extend(pyc_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

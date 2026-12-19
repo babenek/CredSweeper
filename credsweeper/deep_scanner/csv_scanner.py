@@ -7,7 +7,7 @@ from typing import List, Optional, Dict, Any
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.logger import TRACE
@@ -78,10 +78,10 @@ class CsvScanner(AbstractScanner, ABC):
         """Tries to scan each row as structure with column name in key"""
         try:
             if rows := self.get_structure(data_provider.text):
-                struct_content = StructContent(struct=rows,
-                                               file_path=data_provider.file_path,
-                                               file_type=data_provider.file_type,
-                                               info=f"{data_provider.info}|CSV")
+                struct_content = StructureContent(struct=rows,
+                                                  file_path=data_provider.file_path,
+                                                  file_type=data_provider.file_type,
+                                                  info=f"{data_provider.info}|CSV")
                 new_limit = recursive_limit_size - sum(len(x) for x in rows)
                 struct_candidates = self.structure_scan(struct_content, depth, new_limit)
                 return struct_candidates

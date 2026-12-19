@@ -8,7 +8,7 @@ from credsweeper.common.analysis_target import AnalysisTarget
 logger = logging.getLogger(__name__)
 
 
-class StructContent(AbstractContent):
+class StructureContent(AbstractContent):
     """Content provider to keep structured data"""
 
     def __init__(
@@ -27,12 +27,12 @@ class StructContent(AbstractContent):
 
     @cached_property
     def data(self) -> bytes:
-        """data getter for StructContent"""
+        """data getter for StructureContent"""
         raise NotImplementedError(__name__)
 
     @cached_property
     def struct(self) -> Any:
-        """struct getter for StructContent"""
+        """struct getter for StructureContent"""
         return self.__struct
 
     def free(self) -> None:

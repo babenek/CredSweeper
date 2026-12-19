@@ -6,7 +6,7 @@ from typing import List, Optional
 
 from credsweeper.common.constants import UTF_8
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 
@@ -71,10 +71,10 @@ class JclassScanner(AbstractScanner, ABC):
             minor = JclassScanner.u2(stream)
             major = JclassScanner.u2(stream)
             constants = JclassScanner.get_utf8_constants(stream)
-            struct_content = StructContent(struct=constants,
-                                           file_path=data_provider.file_path,
-                                           file_type=data_provider.file_type,
-                                           info=f"{data_provider.info}|Java.{major}.{minor}")
+            struct_content = StructureContent(struct=constants,
+                                              file_path=data_provider.file_path,
+                                              file_type=data_provider.file_type,
+                                              info=f"{data_provider.info}|Java.{major}.{minor}")
             new_limit = recursive_limit_size - sum(len(x) for x in constants)
             candidates = self.structure_scan(struct_content, depth, new_limit)
             return candidates

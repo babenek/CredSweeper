@@ -6,7 +6,7 @@ import yaml
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.logger import TRACE
@@ -35,10 +35,10 @@ class YamlScanner(AbstractScanner, ABC):
             structure = yaml.safe_load(data_provider.text)
             if isinstance(structure, (bytes, dict, list, set)):
                 # simple data may be scanned as plain text
-                struct_data_provider = StructContent(struct=structure,
-                                                     file_path=data_provider.file_path,
-                                                     file_type=data_provider.file_type,
-                                                     info=f"{data_provider.info}|YAML")
+                struct_data_provider = StructureContent(struct=structure,
+                                                        file_path=data_provider.file_path,
+                                                        file_type=data_provider.file_type,
+                                                        info=f"{data_provider.info}|YAML")
                 new_limit = recursive_limit_size - len(data_provider.data)
                 candidates = self.structure_scan(struct_data_provider, depth, new_limit)
                 return candidates

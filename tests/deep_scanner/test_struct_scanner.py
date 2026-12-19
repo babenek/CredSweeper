@@ -3,7 +3,7 @@ import unittest
 from credsweeper.app import APP_PATH
 from credsweeper.common.constants import MAX_LINE_LENGTH, Severity
 from credsweeper.config.config import Config
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.deep_scanner.deep_scanner import DeepScanner
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.utils.util import Util
@@ -26,7 +26,7 @@ class TestStructScanner(unittest.TestCase):
         self.scanner = DeepScanner(config=self.config, scanner=Scanner(self.config, None))
 
     def test_scan_n(self):
-        provider = StructContent(None)
+        provider = StructureContent(None)
         self.assertListEqual([], self.scanner.structure_scan(provider, 3, MAX_LINE_LENGTH))
 
     def test_scan_p(self):
@@ -44,7 +44,7 @@ class TestStructScanner(unittest.TestCase):
             'key': 'Token',
             'value': '\t-dead-beef-c0de-\n',
         }
-        provider = StructContent(sample)
+        provider = StructureContent(sample)
         self.assertListEqual(
             [('Auth', 'aUtH', '\\t\\t\\t   !!!   \\r\\n', "aUtH = b'\\t\\t\\t   !!!   \\r\\n'"),
              ('Key', 'Key', 'MII5cCI6NiIsInRIkpXV', "Key = 'MII5cCI6NiIsInRIkpXV'"),

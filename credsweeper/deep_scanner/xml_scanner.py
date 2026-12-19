@@ -8,7 +8,7 @@ from lxml import etree
 from credsweeper.common.constants import MAX_LINE_LENGTH, DEFAULT_PATTERN_LEN
 from credsweeper.content.data_content import DataContent
 from credsweeper.content.lines_content import LinesContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.logger import TRACE
@@ -88,10 +88,10 @@ class XmlScanner(AbstractScanner, ABC):
                                             info=f"{data_provider.info}|XML")
                 return self.scanner.scan(str_provider)
             if structure := self.represent_xml_as_structure(data_provider.lines):
-                struct_data_provider = StructContent(struct=structure,
-                                                     file_path=data_provider.file_path,
-                                                     file_type=data_provider.file_type,
-                                                     info=f"{data_provider.info}|XML")
+                struct_data_provider = StructureContent(struct=structure,
+                                                        file_path=data_provider.file_path,
+                                                        file_type=data_provider.file_type,
+                                                        info=f"{data_provider.info}|XML")
                 new_limit = recursive_limit_size - len(data_provider.data)
                 return self.structure_scan(struct_data_provider, depth, new_limit)
         except etree.XMLSyntaxError as xml_exc:

@@ -5,7 +5,7 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.logger import TRACE
@@ -31,10 +31,10 @@ class PlistScanner(AbstractScanner, ABC):
         """Extracts data file from property list data and scan like a structure"""
         try:
             structure = plistlib.load(io.BytesIO(data_provider.data))
-            struct_content = StructContent(struct=structure,
-                                           file_path=data_provider.file_path,
-                                           file_type=data_provider.file_type,
-                                           info=f"{data_provider.info}|BPLIST")
+            struct_content = StructureContent(struct=structure,
+                                              file_path=data_provider.file_path,
+                                              file_type=data_provider.file_type,
+                                              info=f"{data_provider.info}|BPLIST")
             candidates = self.structure_scan(struct_content, depth, recursive_limit_size)
             return candidates
         except plistlib.InvalidFileException as plist_exc:

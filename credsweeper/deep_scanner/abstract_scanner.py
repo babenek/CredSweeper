@@ -21,7 +21,7 @@ from credsweeper.content.data_content import DataContent
 from credsweeper.content.diff_content import DiffContent
 from credsweeper.content.file_content import FileContent
 from credsweeper.content.lines_content import LinesContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.augment_candidates import augment_candidates
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.logger import TRACE
@@ -204,33 +204,33 @@ class AbstractScanner(ABC):
 
     def structure_scan(
             self,  #
-            struct_provider: StructContent,  #
+            structure_content: StructureContent,  #
             depth: int,  #
             recursive_limit_size: int,  #
             parent_key: str = '') -> List[Candidate]:
         """Recursive function to scan structured data
 
             Args:
-                struct_provider: DataContent object may be a container
+                structure_content: DataContent object may be a container
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
                 parent_key: upper key if matched a keyword
         """
         candidates: List[Candidate] = []
         logger.log(TRACE, "Start struct_scan: depth=%d, limit=%d, path=%s, info=%s", depth, recursive_limit_size,
-                   struct_provider.file_path, struct_provider.info)
+                   structure_content.file_path, structure_content.info)
 
-        structure_size = AbstractScanner.structure_size(struct_provider.struct)
+        structure_size = AbstractScanner.structure_size(structure_content.struct)
         recursive_limit_size -= structure_size
         if 0 > depth or MIN_DATA_LEN > recursive_limit_size:
             # break recursion if maximal depth is reached or recursive_limit_size almost exhausted
-            logger.debug("Stopping recursion on %s depth:%d, recursive_limit_size:%d", struct_provider.file_path, depth,
-                         recursive_limit_size)
+            logger.debug("Stopping recursion on %s depth:%d, recursive_limit_size:%d", structure_content.file_path,
+                         depth, recursive_limit_size)
             return candidates
         depth -= 1
 
         augmented_lines_for_keyword_rules = []
-        for key, value in AbstractScanner.structure_processing(struct_provider.struct, parent_key):
+        for key, value in AbstractScanner.structure_processing(structure_content.struct, parent_key):
             if not value or isinstance(
                     value, (int, float, complex, slice, EllipsisType, datetime.date, datetime.datetime, plistlib.UID)):
                 # skip useless types
@@ -240,18 +240,18 @@ class AbstractScanner(ABC):
                 isinstance(key, str) and key and self.scanner.keywords_required_substrings_check(key.lower()))
             if isinstance(value, dict):
                 # recursive scan for not empty structured `value`
-                val_struct_provider = StructContent(struct=value,
-                                                    file_path=struct_provider.file_path,
-                                                    file_type=struct_provider.file_type,
-                                                    info=f"{struct_provider.info}|DICT:{key}")
-                new_candidates = self.structure_scan(val_struct_provider, depth, recursive_limit_size)
+                val_structure_content = StructureContent(struct=value,
+                                                         file_path=structure_content.file_path,
+                                                         file_type=structure_content.file_type,
+                                                         info=f"{structure_content.info}|DICT:{key}")
+                new_candidates = self.structure_scan(val_structure_content, depth, recursive_limit_size)
                 candidates.extend(new_candidates)
             elif isinstance(value, (list, tuple, frozenset, set)):
-                val_struct_provider = StructContent(struct=value,
-                                                    file_path=struct_provider.file_path,
-                                                    file_type=struct_provider.file_type,
-                                                    info=f"{struct_provider.info}|SEQUENCE:{key}")
-                new_candidates = self.structure_scan(val_struct_provider,
+                val_structure_content = StructureContent(struct=value,
+                                                         file_path=structure_content.file_path,
+                                                         file_type=structure_content.file_type,
+                                                         info=f"{structure_content.info}|SEQUENCE:{key}")
+                new_candidates = self.structure_scan(val_structure_content,
                                                      depth,
                                                      recursive_limit_size,
                                                      parent_key=parent_key if keyword_match else '')
@@ -259,12 +259,14 @@ class AbstractScanner(ABC):
             elif isinstance(value, (bytes, bytearray)):
                 # recursive data scan
                 if MIN_DATA_LEN <= len(value):
-                    bytes_struct_provider = DataContent(
+                    info = "BYTEARRAY" if isinstance(value, bytearray) else "BYTES"
+                    bytes_structure_content = DataContent(
                         data=bytes(value) if isinstance(value, bytearray) else value,
-                        file_path=struct_provider.file_path,
-                        file_type=struct_provider.file_type,
-                        info=f"{struct_provider.info}|{'BYTEARRAY' if isinstance(value, bytearray) else 'BYTES'}:{key}")
-                    new_candidates = self.recursive_scan(bytes_struct_provider, depth, recursive_limit_size)
+                        file_path=structure_content.file_path,
+                        file_type=structure_content.file_type,
+                        info=f"{structure_content.info}|{info}:{key}"
+                    )
+                    new_candidates = self.recursive_scan(bytes_structure_content, depth, recursive_limit_size)
                     candidates.extend(new_candidates)
                 if keyword_match and MIN_VALUE_LENGTH <= len(value):
                     augmented_lines_for_keyword_rules.append(f"{key} = {repr(value)}")
@@ -274,12 +276,12 @@ class AbstractScanner(ABC):
                 if MIN_DATA_LEN <= len(stripped_value):
                     # recursive scan only for data which may be decoded at least
                     with contextlib.suppress(UnicodeError):
-                        data = stripped_value.encode(encoding=DEFAULT_ENCODING, errors='strict')
-                        str_struct_provider = DataContent(data=data,
-                                                          file_path=struct_provider.file_path,
-                                                          file_type=struct_provider.file_type,
-                                                          info=f"{struct_provider.info}|STRING:{key}")
-                        new_candidates = self.recursive_scan(str_struct_provider, depth, recursive_limit_size)
+                        data = stripped_value.encode(encoding=DEFAULT_ENCODING, errors="strict")
+                        str_structure_content = DataContent(data=data,
+                                                            file_path=structure_content.file_path,
+                                                            file_type=structure_content.file_type,
+                                                            info=f"{structure_content.info}|STRING:{key}")
+                        new_candidates = self.recursive_scan(str_structure_content, depth, recursive_limit_size)
                         candidates.extend(new_candidates)
                 if keyword_match and MIN_VALUE_LENGTH <= len(stripped_value):
                     augmented_lines_for_keyword_rules.append(f"{key} = {repr(stripped_value)}")
@@ -288,9 +290,9 @@ class AbstractScanner(ABC):
 
         if augmented_lines_for_keyword_rules:
             str_provider = LinesContent(augmented_lines_for_keyword_rules,
-                                        file_path=struct_provider.file_path,
-                                        file_type=struct_provider.file_type,
-                                        info=f"{struct_provider.info}|KEYWORD")
+                                        file_path=structure_content.file_path,
+                                        file_type=structure_content.file_type,
+                                        info=f"{structure_content.info}|KEYWORD")
             new_candidates = self.scanner.scan(str_provider)
             augment_candidates(candidates, new_candidates)
 

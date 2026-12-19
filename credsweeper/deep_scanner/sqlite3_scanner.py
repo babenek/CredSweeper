@@ -4,7 +4,7 @@ from abc import ABC
 from typing import List, Optional, Tuple, Any, Generator
 
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.struct_content import StructContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.logger import TRACE
@@ -53,10 +53,10 @@ class Sqlite3Scanner(AbstractScanner, ABC):
             candidates: List[Candidate] = []
             new_limit = recursive_limit_size - len(data_provider.data)
             for table, row in self.walk_sqlite(data_provider.data):
-                struct_content = StructContent(struct=row,
-                                               file_path=data_provider.file_path,
-                                               file_type=data_provider.file_type,
-                                               info=f"{data_provider.info}|SQLite3.{table}")
+                struct_content = StructureContent(struct=row,
+                                                  file_path=data_provider.file_path,
+                                                  file_type=data_provider.file_type,
+                                                  info=f"{data_provider.info}|SQLite3.{table}")
                 if new_candidates := self.structure_scan(struct_content, depth, new_limit):
                     candidates.extend(new_candidates)
             return candidates
