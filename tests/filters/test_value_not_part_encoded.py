@@ -1,7 +1,7 @@
 import pytest
 
 from credsweeper.common.constants import Chars
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
 from credsweeper.filters import ValueNotPartEncodedCheck
 from tests.filters.conftest import LINE_VALUE_PATTERN, DUMMY_DESCRIPTOR

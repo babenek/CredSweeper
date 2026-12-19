@@ -7,7 +7,7 @@ import whatthepatch
 
 from credsweeper.common.constants import DiffRowType
 from credsweeper.content.abstract_content import AbstractContent
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)

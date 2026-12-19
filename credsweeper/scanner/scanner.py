@@ -8,7 +8,7 @@ from credsweeper.common.constants import RuleType, MIN_VARIABLE_LENGTH, MIN_SEPA
     MAX_LINE_LENGTH, PEM_BEGIN_PATTERN, PPK_BEGIN_PATTERN
 from credsweeper.config.config import Config
 from credsweeper.content.abstract_content import AbstractContent
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.logger import TRACE
 from credsweeper.rules.rule import Rule

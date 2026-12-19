@@ -2,7 +2,7 @@ from typing import Optional
 
 from credsweeper.common.constants import MIN_VALUE_LENGTH, MAX_LINE_LENGTH
 from credsweeper.config.config import Config
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
 from credsweeper.filters.filter import Filter
 

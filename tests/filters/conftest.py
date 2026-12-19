@@ -3,7 +3,7 @@ import re
 import pytest
 
 from credsweeper.common.keyword_pattern import KeywordPattern
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.content.descriptor import Descriptor
 from credsweeper.scanner.scanner import RULES_PATH
 from credsweeper.utils.util import Util

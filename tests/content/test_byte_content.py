@@ -3,7 +3,7 @@ from typing import List
 
 import pytest
 
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.content.byte_content import ByteContent
 from credsweeper.utils.util import Util
 from tests import SAMPLES_FILES_COUNT, SAMPLES_PATH, AZ_DATA

@@ -5,7 +5,7 @@ from typing import List
 
 from credsweeper.common.constants import RuleType, MIN_DATA_LEN
 from credsweeper.config.config import Config
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.credentials.candidate import Candidate, LineData
 from credsweeper.filters.filter import Filter
 from credsweeper.logger import TRACE

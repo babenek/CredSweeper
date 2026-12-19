@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.content.descriptor import Descriptor
 from credsweeper.content.file_content import FileContent
 from tests import SAMPLES_PATH

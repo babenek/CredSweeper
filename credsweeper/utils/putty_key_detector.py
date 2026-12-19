@@ -3,7 +3,7 @@ import re
 from typing import List
 
 from credsweeper.common.constants import PPK_BEGIN_PATTERN
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.credentials.line_data import LineData
 from credsweeper.utils.pem_key_detector import PemKeyDetector
 from credsweeper.utils.util import Util

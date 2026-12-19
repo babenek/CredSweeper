@@ -3,7 +3,7 @@ from functools import cached_property
 from typing import Optional, Any, Generator
 
 from credsweeper.content.abstract_content import AbstractContent
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 
 logger = logging.getLogger(__name__)
 

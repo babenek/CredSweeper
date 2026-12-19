@@ -4,7 +4,7 @@ from functools import cached_property
 from typing import List, Optional, Generator
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.content.descriptor import Descriptor
 from credsweeper.utils.util import Util
 

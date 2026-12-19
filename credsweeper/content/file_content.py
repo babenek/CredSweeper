@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import List, Optional, Union, Tuple, Generator
 
 from credsweeper.content.abstract_content import AbstractContent
-from credsweeper.content.analysis_target import AnalysisTarget
+from credsweeper.common.analysis_target import AnalysisTarget
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
