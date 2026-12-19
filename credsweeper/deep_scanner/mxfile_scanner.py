@@ -6,10 +6,10 @@ from bs4 import BeautifulSoup
 from lxml import etree
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.utils.html_extractor import HtmlExtractor
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ class MxfileScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to get text data from the xml format"""
@@ -49,11 +49,11 @@ class MxfileScanner(AbstractScanner, ABC):
                         for line in value_lines:
                             lines.append(line)
                             line_numbers.append(line_number)
-            mxfile_data_provider = StringContentProvider(lines=lines,
-                                                         line_numbers=line_numbers,
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|MXFILE")
+            mxfile_data_provider = LinesContent(lines=lines,
+                                                line_numbers=line_numbers,
+                                                file_path=data_provider.file_path,
+                                                file_type=data_provider.file_type,
+                                                info=f"{data_provider.info}|MXFILE")
             return self.scanner.scan(mxfile_data_provider)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback

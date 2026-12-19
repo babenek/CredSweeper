@@ -5,9 +5,9 @@ from typing import List, Optional
 from PySquashfsImage import SquashFsImage
 
 from credsweeper.common.file_helpers import should_exclude_file
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ class SquashfsScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from tar archive and launches data_scan"""
@@ -45,12 +45,12 @@ class SquashfsScanner(AbstractScanner, ABC):
                         logger.warning("%s: size %s is over limit %s depth:%s", i.name, i.size, recursive_limit_size,
                                        depth)
                         continue
-                    hsqs_content_provider = DataContentProvider(data=image.read_file(i.inode),
-                                                                file_path=data_provider.file_path,
-                                                                file_type=Util.get_type(i.path),
-                                                                info=f"{data_provider.info}|HSQS:{i.path}")
+                    hsqs_content = DataContent(data=image.read_file(i.inode),
+                                               file_path=data_provider.file_path,
+                                               file_type=Util.get_type(i.path),
+                                               info=f"{data_provider.info}|HSQS:{i.path}")
                     # Nevertheless, use extracted data size
-                    hsqs_candidates = self.recursive_scan(hsqs_content_provider, depth, recursive_limit_size)
+                    hsqs_candidates = self.recursive_scan(hsqs_content, depth, recursive_limit_size)
                     candidates.extend(hsqs_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

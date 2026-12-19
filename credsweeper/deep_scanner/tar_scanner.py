@@ -6,9 +6,9 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.common.file_helpers import should_exclude_file
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -32,7 +32,7 @@ class TarScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from tar archive and launches data_scan"""
@@ -50,11 +50,11 @@ class TarScanner(AbstractScanner, ABC):
                                        recursive_limit_size, depth)
                         continue
                     with tf.extractfile(tfi) as f:
-                        tar_content_provider = DataContentProvider(data=f.read(),
-                                                                   file_path=data_provider.file_path,
-                                                                   file_type=Util.get_type(tfi.name),
-                                                                   info=f"{data_provider.info}|TAR:{tfi.name}")
-                        tar_candidates = self.recursive_scan(tar_content_provider, depth, recursive_limit_size)
+                        tar_content = DataContent(data=f.read(),
+                                                  file_path=data_provider.file_path,
+                                                  file_type=Util.get_type(tfi.name),
+                                                  info=f"{data_provider.info}|TAR:{tfi.name}")
+                        tar_candidates = self.recursive_scan(tar_content, depth, recursive_limit_size)
                         candidates.extend(tar_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

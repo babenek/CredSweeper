@@ -3,9 +3,9 @@ import struct
 from abc import ABC
 from typing import List, Optional
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -39,17 +39,17 @@ class CrxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries cut-off header and use ZIP payload"""
         try:
             zip_data = CrxScanner.zip_extract(data_provider.data)
-            zip_content_provider = DataContentProvider(data=zip_data,
-                                                       file_path=data_provider.file_path,
-                                                       file_type=data_provider.file_type,
-                                                       info=f"{data_provider.info}|CRX")
-            crx_candidates = self.recursive_scan(zip_content_provider, depth, recursive_limit_size - len(zip_data))
+            zip_content = DataContent(data=zip_data,
+                                      file_path=data_provider.file_path,
+                                      file_type=data_provider.file_type,
+                                      info=f"{data_provider.info}|CRX")
+            crx_candidates = self.recursive_scan(zip_content, depth, recursive_limit_size - len(zip_data))
             return crx_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback

@@ -6,9 +6,9 @@ from typing import List, Optional, Generator, Tuple
 import brotli
 
 from credsweeper.common.constants import MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -63,18 +63,18 @@ class GritScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data file from .pak and launches data_scan"""
         try:
             candidates: List[Candidate] = []
             for offset, _id, data in GritScanner.walk_pak(data_provider.data, recursive_limit_size):
-                pak_content_provider = DataContentProvider(data=data,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|GRIT:0x{offset:x}:{_id}")
-                pak_candidates = self.recursive_scan(pak_content_provider, depth, recursive_limit_size)
+                pak_content = DataContent(data=data,
+                                          file_path=data_provider.file_path,
+                                          file_type=data_provider.file_type,
+                                          info=f"{data_provider.info}|GRIT:0x{offset:x}:{_id}")
+                pak_candidates = self.recursive_scan(pak_content, depth, recursive_limit_size)
                 candidates.extend(pak_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught

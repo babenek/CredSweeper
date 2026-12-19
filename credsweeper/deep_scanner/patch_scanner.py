@@ -4,10 +4,10 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.common.constants import DiffRowType
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.patches_provider import PatchesProvider
+from credsweeper.provider.patches_provider import PatchesProvider
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class PatchScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan EML with text representation"""
@@ -36,14 +36,14 @@ class PatchScanner(AbstractScanner, ABC):
             new_limit_size = recursive_limit_size - len(data_provider.data)
             # ADDED
             path_added = [(data_provider.file_path, io.BytesIO(data_provider.data))]
-            added_content_provider = PatchesProvider(path_added, change_type=DiffRowType.ADDED)
-            for added_file in added_content_provider.get_scannable_files(self.config):
+            added_content = PatchesProvider(path_added, change_type=DiffRowType.ADDED)
+            for added_file in added_content.get_scannable_files(self.config):
                 added_candidates = self.scan(added_file, depth, new_limit_size)
                 candidates.extend(added_candidates)
             # DELETED
             path_deleted = [(data_provider.file_path, io.BytesIO(data_provider.data))]
-            deleted_content_provider = PatchesProvider(path_deleted, change_type=DiffRowType.DELETED)
-            for deleted_file in deleted_content_provider.get_scannable_files(self.config):
+            deleted_content = PatchesProvider(path_deleted, change_type=DiffRowType.DELETED)
+            for deleted_file in deleted_content.get_scannable_files(self.config):
                 added_candidates = self.scan(deleted_file, depth, new_limit_size)
                 candidates.extend(added_candidates)
             # update the line data for deep scan only

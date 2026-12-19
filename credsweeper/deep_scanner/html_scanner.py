@@ -3,10 +3,10 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.html_extractor import HtmlExtractor
 
@@ -33,7 +33,7 @@ class HtmlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as HTML text and scan as text lines"""
@@ -45,11 +45,11 @@ class HtmlScanner(AbstractScanner, ABC):
                 if not lines:
                     # no human-readable text was rendered
                     return []
-                string_data_provider = StringContentProvider(lines=lines,
-                                                             line_numbers=line_numbers,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|HTML")
+                string_data_provider = LinesContent(lines=lines,
+                                                    line_numbers=line_numbers,
+                                                    file_path=data_provider.file_path,
+                                                    file_type=data_provider.file_type,
+                                                    info=f"{data_provider.info}|HTML")
                 return self.scanner.scan(string_data_provider)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback

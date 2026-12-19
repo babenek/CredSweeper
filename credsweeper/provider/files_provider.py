@@ -7,9 +7,9 @@ from git import Repo, InvalidGitRepositoryError, NoSuchPathError
 
 from credsweeper.common.file_helpers import get_files_to_scan
 from credsweeper.config.config import Config
-from credsweeper.file_handler.abstract_provider import AbstractProvider
-from credsweeper.file_handler.content_provider import ContentProvider
-from credsweeper.file_handler.text_content_provider import TextContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+from credsweeper.content.file_content import FileContent
+from credsweeper.provider.abstract_provider import AbstractProvider
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ class FilesProvider(AbstractProvider):
                 parent_directory = new_parent
         return False
 
-    def get_scannable_files(self, config: Config) -> Sequence[ContentProvider]:
+    def get_scannable_files(self, config: Config) -> Sequence[AbstractContent]:
         """Get list of full text file object for analysis of files with parent paths from "paths".
 
         Args:
@@ -81,18 +81,18 @@ class FilesProvider(AbstractProvider):
             preprocessed file objects for analysis
 
         """
-        content_provider_list: List[ContentProvider] = []
+        content_provider_list: List[AbstractContent] = []
         for path in self.paths:
             if isinstance(path, (str, Path)):
                 all_files = get_files_to_scan(config, path)
                 # extend with all wiles except git ignored is configured
                 content_provider_list.extend(
-                    TextContentProvider(x) for x in all_files if not self.skip_ignored or not self.is_git_ignored(x))
+                    FileContent(x) for x in all_files if not self.skip_ignored or not self.is_git_ignored(x))
             elif isinstance(path, io.BytesIO):
-                content_provider_list.append(TextContentProvider((":memory:", path)))
+                content_provider_list.append(FileContent((":memory:", path)))
             elif isinstance(path, tuple) and (isinstance(path[0], (str, Path))) and isinstance(path[1], io.BytesIO):
                 # suppose, all the files must be scanned
-                content_provider_list.append(TextContentProvider(path))
+                content_provider_list.append(FileContent(path))
             else:
                 logger.error("Unknown path type: %s", path)
 

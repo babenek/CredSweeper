@@ -1,8 +1,8 @@
 import unittest
 
 from credsweeper.app import CredSweeper
-from credsweeper.file_handler.abstract_provider import AbstractProvider
-from credsweeper.file_handler.files_provider import FilesProvider
+from credsweeper.provider.abstract_provider import AbstractProvider
+from credsweeper.provider.files_provider import FilesProvider
 from tests import SAMPLES_PATH
 
 

@@ -4,9 +4,9 @@ import lzma
 from abc import ABC
 from typing import List, Optional
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ class LzmaScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from lzma archive and launches data_scan"""
@@ -39,11 +39,11 @@ class LzmaScanner(AbstractScanner, ABC):
                 file_type = data_provider.file_type
             with lzma.open(io.BytesIO(data_provider.data), "rb") as f:
                 data = AbstractScanner.read_compressed_with_limit(f, recursive_limit_size)
-                lzma_content_provider = DataContentProvider(data=data,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=file_type,
-                                                            info=f"{data_provider.info}|LZMA:{len(data)}")
-                lzma_candidates = self.recursive_scan(lzma_content_provider, depth, recursive_limit_size)
+                lzma_content = DataContent(data=data,
+                                           file_path=data_provider.file_path,
+                                           file_type=file_type,
+                                           info=f"{data_provider.info}|LZMA:{len(data)}")
+                lzma_candidates = self.recursive_scan(lzma_content, depth, recursive_limit_size)
                 return lzma_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback

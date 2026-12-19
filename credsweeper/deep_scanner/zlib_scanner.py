@@ -3,9 +3,9 @@ import zlib
 from abc import ABC
 from typing import List, Optional
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -41,17 +41,17 @@ class ZlibScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_provider: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Inflate data from zlib compressed and launches data_scan"""
         try:
             decompressed = ZlibScanner.decompress(recursive_limit_size, data_provider.data)
-            zlib_content_provider = DataContentProvider(data=decompressed,
-                                                        file_path=data_provider.file_path,
-                                                        file_type=data_provider.file_type,
-                                                        info=f"{data_provider.info}|ZLIB:{len(decompressed)}")
-            zlib_candidates = self.recursive_scan(zlib_content_provider, depth, recursive_limit_size)
+            zlib_content = DataContent(data=decompressed,
+                                       file_path=data_provider.file_path,
+                                       file_type=data_provider.file_type,
+                                       info=f"{data_provider.info}|ZLIB:{len(decompressed)}")
+            zlib_candidates = self.recursive_scan(zlib_content, depth, recursive_limit_size)
             return zlib_candidates
         except zlib.error as zlib_exc:
             logger.log(TRACE, "%s %s", data_provider.descriptor, zlib_exc)
