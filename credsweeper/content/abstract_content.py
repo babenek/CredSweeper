@@ -5,7 +5,7 @@ from typing import List, Optional, Generator
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
 from credsweeper.common.analysis_target import AnalysisTarget
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)

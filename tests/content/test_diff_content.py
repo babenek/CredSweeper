@@ -2,7 +2,7 @@ import unittest
 
 from credsweeper.common.constants import DiffRowType
 from credsweeper.common.analysis_target import AnalysisTarget
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 from credsweeper.content.diff_content import DiffContent, DiffDict, DiffRowData
 
 

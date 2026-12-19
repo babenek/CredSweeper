@@ -1,7 +1,7 @@
 from functools import cached_property
 from typing import List, Optional
 
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 
 
 class AnalysisTarget:

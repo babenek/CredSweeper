@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 from credsweeper.common.analysis_target import AnalysisTarget
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 from credsweeper.content.file_content import FileContent
 from tests import SAMPLES_PATH
 

@@ -6,7 +6,7 @@ from pygments.lexers.javascript import TypeScriptLexer
 from pygments.lexers.special import TextLexer
 from pygments.lexers.teraterm import TeraTermLexer
 
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 from credsweeper.deep_scanner.lexer_scanner import LexerScanner
 
 

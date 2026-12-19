@@ -15,7 +15,7 @@ from pygments.lexers.special import TextLexer
 from pygments.token import Comment, Token
 
 from credsweeper.content.data_content import DataContent
-from credsweeper.content.descriptor import Descriptor
+from credsweeper.common.descriptor import Descriptor
 from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
