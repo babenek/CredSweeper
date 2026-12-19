@@ -5,13 +5,11 @@ from typing import List, Optional
 
 import rpmfile
 
+from credsweeper.common.file_helpers import should_exclude_file
 from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.check_exclude_file import check_exclude_file
 from credsweeper.utils.util import Util
-
-# from credsweeper.utils.file_path_extractor import FilePathExtractor
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +37,7 @@ class RpmScanner(AbstractScanner, ABC):
                     # skip directory
                     if 0 != member.isdir:
                         continue
-                    if check_exclude_file(self.config, member.name):
+                    if should_exclude_file(self.config, member.name):
                         continue
                     if 0 > recursive_limit_size - member.size:
                         logger.warning("%s: size %s is over limit %s depth:%s", member.filename, member.size,

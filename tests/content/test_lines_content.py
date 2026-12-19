@@ -1,7 +1,7 @@
 import unittest
 
 from credsweeper.content.analysis_target import AnalysisTarget
-from credsweeper.content.string_content import LinesContent
+from credsweeper.content.lines_content import LinesContent
 from tests import AZ_STRING
 from tests.filters.conftest import DUMMY_DESCRIPTOR
 

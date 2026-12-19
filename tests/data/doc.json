@@ -126,6 +126,27 @@
         ]
     },
     {
+        "rule": "Akuity API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "akp_eu1_ExampleAkuityAPIKeyForTestSample3vFCUw",
+                "line_num": 1,
+                "path": "./tests/samples/akuity",
+                "info": "FILE:./tests/samples/akuity|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "akp_eu1_ExampleAkuityAPIKeyForTestSample3vFCUw",
+                "value_start": 0,
+                "value_end": 46,
+                "entropy": 4.67314
+            }
+        ]
+    },
+    {
         "rule": "Alibaba Multi",
         "severity": "high",
         "confidence": "moderate",
@@ -1219,6 +1240,69 @@
                 "value_start": 0,
                 "value_end": 89,
                 "entropy": 4.64688
+            }
+        ]
+    },
+    {
+        "rule": "Cadence CI Token",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "cad_r_000000000000000000000000000000000000000000000000_1YBzue",
+                "line_num": 1,
+                "path": "./tests/samples/cadence-ci",
+                "info": "FILE:./tests/samples/cadence-ci|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "cad_r_000000000000000000000000000000000000000000000000_1YBzue",
+                "value_start": 0,
+                "value_end": 61,
+                "entropy": 1.45806
+            }
+        ]
+    },
+    {
+        "rule": "Cadence CI Token",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "cad_a_000000000000000000000000000000000000000000000000_0pttvv",
+                "line_num": 2,
+                "path": "./tests/samples/cadence-ci",
+                "info": "FILE:./tests/samples/cadence-ci|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "cad_a_000000000000000000000000000000000000000000000000_0pttvv",
+                "value_start": 0,
+                "value_end": 61,
+                "entropy": 1.24425
+            }
+        ]
+    },
+    {
+        "rule": "Cadence CI Token",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "cad_c_000000000000000000000000000000000000000000000000_4f7pUG",
+                "line_num": 3,
+                "path": "./tests/samples/cadence-ci",
+                "info": "FILE:./tests/samples/cadence-ci|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "cad_c_000000000000000000000000000000000000000000000000_4f7pUG",
+                "value_start": 0,
+                "value_end": 61,
+                "entropy": 1.42528
             }
         ]
     },
@@ -15133,6 +15217,48 @@
         ]
     },
     {
+        "rule": "Elastic API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "essu_VGhlLVRva2VuLUxvb2tzLUdvb2Q6TDNUOWl0N2JlNmYwUjFPdXIydGVTVA==",
+                "line_num": 2,
+                "path": "./tests/samples/elastic",
+                "info": "FILE:./tests/samples/elastic|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "essu_VGhlLVRva2VuLUxvb2tzLUdvb2Q6TDNUOWl0N2JlNmYwUjFPdXIydGVTVA==",
+                "value_start": 0,
+                "value_end": 65,
+                "entropy": 5.04723
+            }
+        ]
+    },
+    {
+        "rule": "Elastic API Key",
+        "severity": "high",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "VGhlLVRva2VuLUxvb2tzLUdvb2Q6TDNUOWl0N2JlNmYwUjFPdXIydGVTVA==",
+                "line_num": 3,
+                "path": "./tests/samples/elastic",
+                "info": "FILE:./tests/samples/elastic|TEXT",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "VGhlLVRva2VuLUxvb2tzLUdvb2Q6TDNUOWl0N2JlNmYwUjFPdXIydGVTVA==",
+                "value_start": 0,
+                "value_end": 60,
+                "entropy": 4.91716
+            }
+        ]
+    },
+    {
         "rule": "DOC_CREDENTIALS",
         "severity": "medium",
         "confidence": "moderate",
@@ -25876,6 +26002,48 @@
                 "value_start": 11,
                 "value_end": 47,
                 "entropy": 3.66606
+            }
+        ]
+    },
+    {
+        "rule": "UUID",
+        "severity": "info",
+        "confidence": "strong",
+        "ml_probability": null,
+        "line_data_list": [
+            {
+                "line": "token:11abeda9-fa7e-b4e2-c3f0-474bcd819129",
+                "line_num": 10,
+                "path": "./tests/samples/sample.lz",
+                "info": "FILE:./tests/samples/sample.lz|STRINGS",
+                "variable": null,
+                "variable_start": -2,
+                "variable_end": -2,
+                "value": "11abeda9-fa7e-b4e2-c3f0-474bcd819129",
+                "value_start": 6,
+                "value_end": 42,
+                "entropy": 3.7873
+            }
+        ]
+    },
+    {
+        "rule": "DOC_CREDENTIALS",
+        "severity": "medium",
+        "confidence": "moderate",
+        "ml_probability": 0.997,
+        "line_data_list": [
+            {
+                "line": "token:11abeda9-fa7e-b4e2-c3f0-474bcd819129",
+                "line_num": 10,
+                "path": "./tests/samples/sample.lz",
+                "info": "FILE:./tests/samples/sample.lz|STRINGS",
+                "variable": "token",
+                "variable_start": 0,
+                "variable_end": 5,
+                "value": "11abeda9-fa7e-b4e2-c3f0-474bcd819129",
+                "value_start": 6,
+                "value_end": 42,
+                "entropy": 3.7873
             }
         ]
     },

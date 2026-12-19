@@ -2,7 +2,7 @@ from typing import List
 
 import pytest
 
-from credsweeper.content.string_content import StringContent
+from credsweeper.content.lines_content import LinesContent
 from .common import BaseTestCommentRule, BaseTestNoQuotesRule, BaseTestRule
 
 
@@ -52,5 +52,5 @@ class TestTokenWhitespaceBeforeQuote:
 
     def test_scan_whitespace_before_quote_p(self, file_path: pytest.fixture, lines: pytest.fixture,
                                             scanner: pytest.fixture) -> None:
-        provider = StringContent(lines)
+        provider = LinesContent(lines)
         assert len(scanner.scan(provider)) == 1

@@ -1,16 +1,26 @@
+from multiprocessing.managers import BaseManager
+from unittest.mock import patch
+
 import pytest
 
 from credsweeper.app import CredSweeper
-from credsweeper.content.string_content import StringContent
+from credsweeper.content.lines_content import LinesContent
+from credsweeper.credentials.credential_manager import CredentialManager
 
 
 class TestCredentialManager:
+
+    def test_init_does_not_start_manager_process_n(self):
+        with patch.object(BaseManager, "start", side_effect=AssertionError("Manager process started")):
+            manager = CredentialManager()
+        assert isinstance(manager.candidates, list)
+        assert not manager.candidates
 
     @pytest.mark.parametrize(
         "line", ["apiKeyToken = 'mybstscrt'", "SecretToken = 'mybstscrt'", "secret = AKIAGIREOGIAWSKEY123"])
     def test_groups_p(self, line):
         cred_sweeper = CredSweeper()
-        provider = StringContent([line])
+        provider = LinesContent([line])
         detections = cred_sweeper.scanner.scan(provider)
         cred_sweeper.credential_manager.set_credentials(detections)
         groups = cred_sweeper.credential_manager.group_credentials()
@@ -23,7 +33,7 @@ class TestCredentialManager:
     ])
     def test_groups_n(self, line):
         cred_sweeper = CredSweeper()
-        provider = StringContent([line])
+        provider = LinesContent([line])
         detections = cred_sweeper.scanner.scan(provider)
         cred_sweeper.credential_manager.set_credentials(detections)
         groups = cred_sweeper.credential_manager.group_credentials()

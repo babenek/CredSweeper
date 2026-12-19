@@ -2,8 +2,8 @@ import unittest
 
 from hypothesis import given, strategies
 
-from credsweeper import DataContent
 from credsweeper.common.constants import MAX_LINE_LENGTH, CHUNK_SIZE, MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
 from credsweeper.deep_scanner.deep_scanner import DeepScanner
 from credsweeper.deep_scanner.strings_scanner import StringsScanner
 from credsweeper.deep_scanner.text_scanner import TextScanner

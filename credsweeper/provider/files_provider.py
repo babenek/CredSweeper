@@ -5,6 +5,7 @@ from typing import List, Optional, Union, Tuple, Sequence
 
 from git import Repo, InvalidGitRepositoryError, NoSuchPathError
 
+from credsweeper.common.file_helpers import get_files_to_scan
 from credsweeper.config.config import Config
 from credsweeper.content.abstract_content import AbstractContent
 from credsweeper.content.file_content import FileContent
@@ -83,7 +84,7 @@ class FilesProvider(AbstractProvider):
         content_provider_list: List[AbstractContent] = []
         for path in self.paths:
             if isinstance(path, (str, Path)):
-                all_files = AbstractProvider.get_file_paths(config, path)
+                all_files = get_files_to_scan(config, path)
                 # extend with all wiles except git ignored is configured
                 content_provider_list.extend(
                     FileContent(x) for x in all_files if not self.skip_ignored or not self.is_git_ignored(x))

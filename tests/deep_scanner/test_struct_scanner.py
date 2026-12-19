@@ -3,8 +3,8 @@ import unittest
 from credsweeper.app import APP_PATH
 from credsweeper.common.constants import MAX_LINE_LENGTH, Severity
 from credsweeper.config.config import Config
-from credsweeper.deep_scanner.deep_scanner import DeepScanner
 from credsweeper.content.struct_content import StructContent
+from credsweeper.deep_scanner.deep_scanner import DeepScanner
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.utils.util import Util
 

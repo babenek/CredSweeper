@@ -6,8 +6,8 @@ import zipfile
 from typing import List
 
 from credsweeper.app import CredSweeper
-from credsweeper.credentials.candidate import Candidate
 from credsweeper.content.data_content import DataContent
+from credsweeper.credentials.candidate import Candidate
 from credsweeper.provider.files_provider import FilesProvider
 from tests import SAMPLES_FILES_COUNT, SAMPLES_PATH, AZ_DATA, SAMPLE_ZIP
 from tests.file_handler.zip_bomb_1 import zb1

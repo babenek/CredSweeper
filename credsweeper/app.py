@@ -22,6 +22,7 @@ from credsweeper.logger import TRACE
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.common.constants import Severity, ThresholdPreset, DiffRowType, DEFAULT_ENCODING, Confidence, \
     FIND_BY_EXT_RULE
+from credsweeper.common.file_helpers import should_find_by_extension
 from credsweeper.config.config import Config
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.credentials.candidate_key import CandidateKey
