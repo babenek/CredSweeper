@@ -29,8 +29,8 @@ from bs4 import XMLParsedAsHTMLWarning
 
 from credsweeper.app import CredSweeper
 from credsweeper.common.constants import DiffRowType
-from credsweeper.file_handler.files_provider import FilesProvider
-from credsweeper.file_handler.patches_provider import PatchesProvider
+from credsweeper.provider.files_provider import FilesProvider
+from credsweeper.provider.patches_provider import PatchesProvider
 from tests import ZERO_ML_THRESHOLD
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)

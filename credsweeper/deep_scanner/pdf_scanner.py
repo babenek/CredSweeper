@@ -8,10 +8,10 @@ from pdfminer.layout import LAParams, LTText, LTItem
 from pdfminer.pdfparser import PDFSyntaxError
 
 from credsweeper.common.constants import MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,7 @@ class PdfScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan PDF elements recursively and the whole text on page as strings"""
@@ -39,26 +39,24 @@ class PdfScanner(AbstractScanner, ABC):
         # pdfminer.six - splits text in table to many lines. Allows to walk through elements
         try:
             candidates = []
-            for page in extract_pages(io.BytesIO(data_provider.data), laparams=LAParams()):
+            for page in extract_pages(io.BytesIO(data_content.data), laparams=LAParams()):
                 for element in page:
                     if isinstance(element, LTText):
                         element_text = element.get_text().strip()
                         if 0 < depth and element_text:
                             if MIN_DATA_LEN < len(element_text):
-                                pdf_content_provider = DataContentProvider(
-                                    data=element_text.encode(),
-                                    file_path=data_provider.file_path,
-                                    file_type=data_provider.file_type,
-                                    info=f"{data_provider.info}|PDF:{page.pageid}")
-                                element_candidates = self.recursive_scan(pdf_content_provider, depth,
-                                                                         recursive_limit_size)
+                                pdf_content = DataContent(data=element_text.encode(),
+                                                          file_path=data_content.file_path,
+                                                          file_type=data_content.file_type,
+                                                          info=f"{data_content.info}|PDF:{page.pageid}")
+                                element_candidates = self.recursive_scan(pdf_content, depth, recursive_limit_size)
                                 candidates.extend(element_candidates)
                         else:
-                            string_data_provider = StringContentProvider(lines=[element_text],
-                                                                         file_path=data_provider.file_path,
-                                                                         file_type=data_provider.file_type,
-                                                                         info=f"{data_provider.info}|PDF:{page.pageid}")
-                            pdf_candidates = self.scanner.scan(string_data_provider)
+                            lines_content = LinesContent(lines=[element_text],
+                                                                file_path=data_content.file_path,
+                                                                file_type=data_content.file_type,
+                                                                info=f"{data_content.info}|PDF:{page.pageid}")
+                            pdf_candidates = self.scanner.scan(lines_content)
                             candidates.extend(pdf_candidates)
                     elif isinstance(element, LTItem):
                         pass
@@ -66,8 +64,8 @@ class PdfScanner(AbstractScanner, ABC):
                         logger.warning("Unsupported %s", element)
             return candidates
         except PDFSyntaxError as pdf_exc:
-            logger.log(TRACE, "%s %s", pdf_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", pdf_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

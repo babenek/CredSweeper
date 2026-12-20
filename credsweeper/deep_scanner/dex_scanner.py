@@ -5,9 +5,9 @@ from abc import ABC
 from typing import List, Optional, Generator, Tuple
 
 from credsweeper.common.constants import MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -100,20 +100,20 @@ class DexScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from binary"""
         try:
             candidates = []
-            for offset, data in DexScanner.walk_dex(data_provider.data):
-                dex_content_provider = DataContentProvider(data=data,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|DEX:0x{offset:x}")
-                candidates.extend(self.recursive_scan(dex_content_provider, depth, recursive_limit_size))
+            for offset, data in DexScanner.walk_dex(data_content.data):
+                dex_content = DataContent(data=data,
+                                          file_path=data_content.file_path,
+                                          file_type=data_content.file_type,
+                                          info=f"{data_content.info}|DEX:0x{offset:x}")
+                candidates.extend(self.recursive_scan(dex_content, depth, recursive_limit_size))
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

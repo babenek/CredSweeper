@@ -14,11 +14,11 @@ from pygments.lexers.perl import Perl6Lexer, PerlLexer
 from pygments.lexers.special import TextLexer
 from pygments.token import Comment, Token
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.common.descriptor import Descriptor
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.descriptor import Descriptor
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -167,24 +167,24 @@ class LexerScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan C code with lexical structures"""
         try:
-            lexer = LexerScanner.get_lexer(data_provider.text, data_provider.descriptor)
+            lexer = LexerScanner.get_lexer(data_content.text, data_content.descriptor)
             if type(lexer) not in LexerScanner.SUPPORTED_LEXERS:
                 logger.log(TRACE, "Unsupported lexer %s", lexer)
                 return None
-            lines, line_numbers = LexerScanner.get_lines_semicolon(data_provider.text, lexer)
-            string_data_provider = StringContentProvider(lines=lines,
-                                                         line_numbers=line_numbers,
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|{lexer}")
-            candidates = self.scanner.scan(string_data_provider)
+            lines, line_numbers = LexerScanner.get_lines_semicolon(data_content.text, lexer)
+            lines_content = LinesContent(lines=lines,
+                                                line_numbers=line_numbers,
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|{lexer}")
+            candidates = self.scanner.scan(lines_content)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

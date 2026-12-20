@@ -6,9 +6,9 @@ from zipfile import ZipFile, BadZipFile
 
 from credsweeper.common.file_helpers import should_exclude_file
 from credsweeper.config.config import Config
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -78,25 +78,25 @@ class ZipScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from zip archives and launches data_scan"""
         try:
             candidates = []
-            recursive_limit_size -= len(data_provider.data)
-            stream = io.BytesIO(data_provider.data)
+            recursive_limit_size -= len(data_content.data)
+            stream = io.BytesIO(data_content.data)
             for filename, filedata in ZipScanner.walk_zip(stream, recursive_limit_size, self.config):
-                zip_content_provider = DataContentProvider(data=filedata,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=Util.get_type(filename),
-                                                           info=f"{data_provider.info}|ZIP:{filename}")
-                zip_candidates = self.recursive_scan(zip_content_provider, depth, recursive_limit_size)
+                zip_content = DataContent(data=filedata,
+                                          file_path=data_content.file_path,
+                                          file_type=Util.get_type(filename),
+                                          info=f"{data_content.info}|ZIP:{filename}")
+                zip_candidates = self.recursive_scan(zip_content, depth, recursive_limit_size)
                 candidates.extend(zip_candidates)
             return candidates
         except BadZipFile as zip_exc:
-            logger.log(TRACE, "%s %s", zip_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", zip_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # too many exception types might be produced with broken zip
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

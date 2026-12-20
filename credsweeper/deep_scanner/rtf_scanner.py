@@ -4,10 +4,10 @@ from typing import List, Optional
 
 from striprtf import striprtf
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -34,18 +34,18 @@ class RtfScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scans data as RTF"""
         try:
-            string_data_provider = StringContentProvider(lines=RtfScanner.get_lines(data_provider.text),
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|RTF")
-            rtf_candidates = self.scanner.scan(string_data_provider)
+            lines_content = LinesContent(lines=RtfScanner.get_lines(data_content.text),
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|RTF")
+            rtf_candidates = self.scanner.scan(lines_content)
             return rtf_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

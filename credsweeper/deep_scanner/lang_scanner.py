@@ -7,11 +7,11 @@ from json import JSONDecodeError
 from typing import List, Optional
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -56,17 +56,17 @@ class LangScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as markup language and scan as structure"""
 
-        new_limit = recursive_limit_size - len(data_provider.data)
+        new_limit = recursive_limit_size - len(data_content.data)
 
         # try to parse as NDJSON
         try:
             ndjson_candidates = []
-            for n, line in enumerate(data_provider.lines, start=1):
+            for n, line in enumerate(data_content.lines, start=1):
                 _line = line.strip()
                 if not _line:
                     # skip entirely empty lines
@@ -76,48 +76,48 @@ class LangScanner(AbstractScanner, ABC):
                                           or _line.startswith('[') and _line.endswith(']'))):
                     raise JSONMismatch("Not a NDJSON")
                 structure = json.loads(_line)
-                ndjson_data_provider = StructContentProvider(struct=structure,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|NDJSON[{n}]")
-                candidates = self.structure_scan(ndjson_data_provider, depth, new_limit)
+                ndjson_data_content = StructureContent(struct=structure,
+                                                        file_path=data_content.file_path,
+                                                        file_type=data_content.file_type,
+                                                        info=f"{data_content.info}|NDJSON[{n}]")
+                candidates = self.structure_scan(ndjson_data_content, depth, new_limit)
                 ndjson_candidates.extend(candidates)
             return ndjson_candidates
         except (JSONDecodeError, JSONMismatch):
             pass
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.log(TRACE, "Cannot parse as NDJSON %s:%s %s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "Cannot parse as NDJSON %s:%s %s", type(exc), exc, data_content.descriptor)
 
-        if '"' in data_provider.text \
-                and '{' in data_provider.text \
-                and ':' in data_provider.text \
-                and '}' in data_provider.text:
+        if '"' in data_content.text \
+                and '{' in data_content.text \
+                and ':' in data_content.text \
+                and '}' in data_content.text:
             # JSON probe if there are the markers of well-structured JSON
             try:
-                structure = json.loads(data_provider.text)
-                json_data_provider = StructContentProvider(struct=structure,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|JSON")
-                candidates = self.structure_scan(json_data_provider, depth, new_limit)
+                structure = json.loads(data_content.text)
+                json_data_content = StructureContent(struct=structure,
+                                                      file_path=data_content.file_path,
+                                                      file_type=data_content.file_type,
+                                                      info=f"{data_content.info}|JSON")
+                candidates = self.structure_scan(json_data_content, depth, new_limit)
                 return candidates
             except JSONDecodeError:
                 pass
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 # fallback
-                logger.log(TRACE, "Cannot parse as JSON %s:%s %s", type(exc), exc, data_provider.descriptor)
+                logger.log(TRACE, "Cannot parse as JSON %s:%s %s", type(exc), exc, data_content.descriptor)
 
         # try to parse as Python code
         try:
-            if python_refurbish_lines := LangScanner.parse_python(data_provider.text):
-                python_content_provider = StringContentProvider(lines=python_refurbish_lines,
-                                                                file_path=data_provider.file_path,
-                                                                file_type=data_provider.file_type,
-                                                                info=f"{data_provider.info}|Python")
-                candidates = self.scanner.scan(python_content_provider)
+            if python_refurbish_lines := LangScanner.parse_python(data_content.text):
+                python_content = LinesContent(lines=python_refurbish_lines,
+                                              file_path=data_content.file_path,
+                                              file_type=data_content.file_type,
+                                              info=f"{data_content.info}|Python")
+                candidates = self.scanner.scan(python_content)
                 return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
-            logger.log(TRACE, "Cannot parse as Python %s:%s %s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "Cannot parse as Python %s:%s %s", type(exc), exc, data_content.descriptor)
 
         return None

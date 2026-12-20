@@ -3,6 +3,7 @@ from typing import List, Any, Tuple, Sequence
 
 from credsweeper.common.constants import MIN_DATA_LEN
 from credsweeper.config.config import Config
+from credsweeper.content.data_content import DataContent
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
 from credsweeper.deep_scanner.arsc_scanner import ArscScanner
 from credsweeper.deep_scanner.bzip2_scanner import Bzip2Scanner
@@ -53,7 +54,6 @@ from credsweeper.deep_scanner.yaml_scanner import YamlScanner
 from credsweeper.deep_scanner.zip_scanner import ZipScanner
 from credsweeper.deep_scanner.zlib_scanner import ZlibScanner
 from credsweeper.deep_scanner.zstd_scanner import ZstdScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.scanner.scanner import Scanner
 from credsweeper.utils.magic_detector import MagicDetector
 from credsweeper.utils.util import Util
@@ -149,11 +149,11 @@ class DeepScanner(
         return None
 
     @staticmethod
-    def get_deep_scanners(data_provider: DataContentProvider, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
+    def get_deep_scanners(data_content: DataContent, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
         """Returns possibly scan methods for the data depends on content and fallback scanners"""
         deep_scanners: List[Any] = []
         fallback_scanners: List[Any] = []
-        data = data_provider.data
+        data = data_content.data
         if not data or not isinstance(data, (bytes, bytearray)) or len(data) < MIN_DATA_LEN:
             # Guard clause: reject empty or invalid input data early
             return deep_scanners, fallback_scanners
@@ -179,7 +179,7 @@ class DeepScanner(
                         deep_scanners.append(PptxScanner)
                 if OdsScanner.match(data):
                     deep_scanners.append(PandasScanner)
-        elif XmlScanner.match(data) and data_provider.text:
+        elif XmlScanner.match(data) and data_content.text:
             if HtmlScanner.match(data):
                 deep_scanners.append(HtmlScanner)
                 deep_scanners.append(XmlScanner)
@@ -193,14 +193,14 @@ class DeepScanner(
                 deep_scanners.append(XmlScanner)
             fallback_scanners.append(TextScanner)
         elif EmlScanner.match(data):
-            if data_provider.descriptor.extension in (".eml", ".mht"):
+            if data_content.descriptor.extension in (".eml", ".mht"):
                 deep_scanners.append(EmlScanner)
             else:
                 if 0 < depth and PatchScanner.match(data):
                     # a formal patch looks like an eml
                     deep_scanners.append(PatchScanner)
                 fallback_scanners.append(EmlScanner)
-            if data_provider.text:
+            if data_content.text:
                 fallback_scanners.append(TextScanner)
         elif MagicDetector.detect(data):
             # only StringsScanner may be applied for the formats effective
@@ -213,7 +213,7 @@ class DeepScanner(
                     deep_scanners.append(PatchScanner)
                 if ZlibScanner.match(data):
                     deep_scanners.append(ZlibScanner)
-                if data_provider.text:
+                if data_content.text:
                     # data provider data can be transformed to text
                     if LangScanner.match(data):
                         deep_scanners.append(LangScanner)
@@ -228,8 +228,8 @@ class DeepScanner(
                     if YamlScanner.match(data):
                         deep_scanners.append(YamlScanner)
         else:
-            unknown_warning = not (data_provider.descriptor.info.endswith("|BASE64")
-                                   or "|PROTO:" in data_provider.descriptor.info)
+            unknown_warning = not (data_content.descriptor.info.endswith("|BASE64")
+                                   or "|PROTO:" in data_content.descriptor.info)
             if 0 < depth:
                 if ZlibScanner.match(data):
                     deep_scanners.append(ZlibScanner)
@@ -241,7 +241,7 @@ class DeepScanner(
                     deep_scanners.append(StringsScanner)
             if unknown_warning:
                 logger.debug("Cannot apply a deep scanner for data(%d) %s %s", len(data), repr(data[:32]),
-                             data_provider.descriptor)
+                             data_content.descriptor)
         # set StringsScanner as fallback if not assigned for regular scanners
         if not fallback_scanners and StringsScanner not in deep_scanners and TextScanner not in deep_scanners:
             fallback_scanners.append(StringsScanner)

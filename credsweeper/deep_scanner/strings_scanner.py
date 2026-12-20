@@ -3,10 +3,10 @@ from abc import ABC
 from typing import List, Optional, Tuple
 
 from credsweeper.common.constants import MIN_DATA_LEN
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -51,15 +51,15 @@ class StringsScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scan binary files for ASCII strings"""
-        if strings := StringsScanner.get_enumerated_lines(data_provider.data):
-            string_data_provider = StringContentProvider(lines=[x[1] for x in strings],
-                                                         line_numbers=[x[0] for x in strings],
-                                                         file_path=data_provider.file_path,
-                                                         file_type=data_provider.file_type,
-                                                         info=f"{data_provider.info}|STRINGS")
-            return self.scanner.scan(string_data_provider)
+        if strings := StringsScanner.get_enumerated_lines(data_content.data):
+            lines_content = LinesContent(lines=[x[1] for x in strings],
+                                                line_numbers=[x[0] for x in strings],
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|STRINGS")
+            return self.scanner.scan(lines_content)
         return None if strings is None else []

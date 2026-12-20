@@ -5,10 +5,10 @@ from typing import List, Optional
 
 from pptx import Presentation
 
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -27,27 +27,27 @@ class PptxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan pptx text elements for all slides"""
         try:
             candidates = []
             pptx_lines = []
-            presentation = Presentation(io.BytesIO(data_provider.data))
+            presentation = Presentation(io.BytesIO(data_content.data))
             for line_num, slide in enumerate(presentation.slides, start=1):
                 for shape in slide.shapes:
                     if shape.has_text_frame:
                         for paragraph in shape.text_frame.paragraphs:
                             pptx_lines.append(paragraph.text)
-                string_data_provider = StringContentProvider(lines=pptx_lines,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|PPTX:{line_num}")
-                pptx_candidates = self.scanner.scan(string_data_provider)
+                lines_content = LinesContent(lines=pptx_lines,
+                                                    file_path=data_content.file_path,
+                                                    file_type=data_content.file_type,
+                                                    info=f"{data_content.info}|PPTX:{line_num}")
+                pptx_candidates = self.scanner.scan(lines_content)
                 candidates.extend(pptx_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

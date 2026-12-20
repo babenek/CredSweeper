@@ -3,10 +3,11 @@ import sqlite3
 from abc import ABC
 from typing import List, Optional, Tuple, Any, Generator
 
+from credsweeper.common.constants import MEMORY
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -39,30 +40,30 @@ class Sqlite3Scanner(AbstractScanner, ABC):
     @staticmethod
     def walk_sqlite(data: bytes) -> Generator[Tuple[str, Any], None, None]:
         """Yields data from sqlite3 database"""
-        with sqlite3.connect(":memory:") as sqlite3db:
+        with sqlite3.connect(MEMORY) as sqlite3db:
             sqlite3db.deserialize(data)  # type: ignore
             yield from Sqlite3Scanner.__walk(sqlite3db)
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data file from .ar (debian) archive and launches data_scan"""
         try:
             candidates: List[Candidate] = []
-            new_limit = recursive_limit_size - len(data_provider.data)
-            for table, row in self.walk_sqlite(data_provider.data):
-                struct_content_provider = StructContentProvider(struct=row,
-                                                                file_path=data_provider.file_path,
-                                                                file_type=data_provider.file_type,
-                                                                info=f"{data_provider.info}|SQLite3.{table}")
-                if new_candidates := self.structure_scan(struct_content_provider, depth, new_limit):
+            new_limit = recursive_limit_size - len(data_content.data)
+            for table, row in self.walk_sqlite(data_content.data):
+                struct_content = StructureContent(struct=row,
+                                                  file_path=data_content.file_path,
+                                                  file_type=data_content.file_type,
+                                                  info=f"{data_content.info}|SQLite3.{table}")
+                if new_candidates := self.structure_scan(struct_content, depth, new_limit):
                     candidates.extend(new_candidates)
             return candidates
         except (sqlite3.DatabaseError, sqlite3.OperationalError) as sql_exc:
-            logger.log(TRACE, "%s %s", sql_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", sql_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

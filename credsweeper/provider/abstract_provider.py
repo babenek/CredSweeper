@@ -1,10 +1,13 @@
 import io
+import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Union, Tuple, Sequence
 
 from credsweeper.config.config import Config
-from credsweeper.file_handler.content_provider import ContentProvider
+from credsweeper.content.abstract_content import AbstractContent
+
+logger = logging.getLogger(__name__)
 
 
 class AbstractProvider(ABC):
@@ -30,7 +33,7 @@ class AbstractProvider(ABC):
         self.__paths = paths
 
     @abstractmethod
-    def get_scannable_files(self, config: Config) -> Sequence[ContentProvider]:
+    def get_scannable_files(self, config: Config) -> Sequence[AbstractContent]:
         """Get list of file object for analysis based on attribute "paths".
 
         Args:

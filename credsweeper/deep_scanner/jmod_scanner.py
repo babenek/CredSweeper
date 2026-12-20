@@ -4,9 +4,9 @@ from abc import ABC
 from typing import List, Optional
 from zipfile import BadZipFile
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.zip_scanner import ZipScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.util import Util
 
@@ -25,26 +25,26 @@ class JmodScanner(ZipScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from ZIP after prefix"""
         try:
             candidates = []
-            recursive_limit_size -= len(data_provider.data)
-            stream = io.BytesIO(data_provider.data)
+            recursive_limit_size -= len(data_content.data)
+            stream = io.BytesIO(data_content.data)
             stream.seek(4)
             for filename, filedata in ZipScanner.walk_zip(stream, recursive_limit_size, self.config):
-                jmod_content_provider = DataContentProvider(data=filedata,
-                                                            file_path=data_provider.file_path,
-                                                            file_type=Util.get_type(filename),
-                                                            info=f"{data_provider.info}|JMOD:{filename}")
-                jmod_candidates = self.recursive_scan(jmod_content_provider, depth, recursive_limit_size)
+                jmod_content = DataContent(data=filedata,
+                                           file_path=data_content.file_path,
+                                           file_type=Util.get_type(filename),
+                                           info=f"{data_content.info}|JMOD:{filename}")
+                jmod_candidates = self.recursive_scan(jmod_content, depth, recursive_limit_size)
                 candidates.extend(jmod_candidates)
             return candidates
         except BadZipFile as zip_exc:
-            logger.log(TRACE, "%s %s", zip_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", zip_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # too many exception types might be produced with broken zip
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

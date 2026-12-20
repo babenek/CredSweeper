@@ -5,9 +5,9 @@ from typing import List, Optional
 import lz4.block
 import lz4.frame
 
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -114,20 +114,20 @@ class LZ4Scanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Inflate data from lz4 compressed and launches recursive_scan"""
         try:
-            if decompressed := LZ4Scanner.decompress(recursive_limit_size, data_provider.data):
-                lz4_content_provider = DataContentProvider(data=decompressed,
-                                                           file_path=data_provider.file_path,
-                                                           file_type=data_provider.file_type,
-                                                           info=f"{data_provider.info}|LZ4:{len(decompressed)}")
-                lz4_candidates = self.recursive_scan(lz4_content_provider, depth, recursive_limit_size)
+            if decompressed := LZ4Scanner.decompress(recursive_limit_size, data_content.data):
+                lz4_content = DataContent(data=decompressed,
+                                          file_path=data_content.file_path,
+                                          file_type=data_content.file_type,
+                                          info=f"{data_content.info}|LZ4:{len(decompressed)}")
+                lz4_candidates = self.recursive_scan(lz4_content, depth, recursive_limit_size)
                 return lz4_candidates
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.log(TRACE, "%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

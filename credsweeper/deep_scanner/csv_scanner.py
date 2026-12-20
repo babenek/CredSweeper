@@ -6,10 +6,10 @@ from abc import ABC
 from typing import List, Optional, Dict, Any
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.structure_content import StructureContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.struct_content_provider import StructContentProvider
 from credsweeper.logger import TRACE
 
 logger = logging.getLogger(__name__)
@@ -72,22 +72,22 @@ class CsvScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan each row as structure with column name in key"""
         try:
-            if rows := self.get_structure(data_provider.text):
-                struct_content_provider = StructContentProvider(struct=rows,
-                                                                file_path=data_provider.file_path,
-                                                                file_type=data_provider.file_type,
-                                                                info=f"{data_provider.info}|CSV")
+            if rows := self.get_structure(data_content.text):
+                struct_content = StructureContent(struct=rows,
+                                                  file_path=data_content.file_path,
+                                                  file_type=data_content.file_type,
+                                                  info=f"{data_content.info}|CSV")
                 new_limit = recursive_limit_size - sum(len(x) for x in rows)
-                struct_candidates = self.structure_scan(struct_content_provider, depth, new_limit)
+                struct_candidates = self.structure_scan(struct_content, depth, new_limit)
                 return struct_candidates
         except csv.Error as csv_exc:
-            logger.log(TRACE, "%s %s", csv_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", csv_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

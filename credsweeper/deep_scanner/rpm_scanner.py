@@ -6,9 +6,9 @@ from typing import List, Optional
 import rpmfile
 
 from credsweeper.common.file_helpers import should_exclude_file
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 from credsweeper.utils.util import Util
 
 logger = logging.getLogger(__name__)
@@ -26,13 +26,13 @@ class RpmScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from the package type and launches recursive scan"""
         try:
             candidates = []
-            with rpmfile.open(fileobj=io.BytesIO(data_provider.data)) as rpm_file:
+            with rpmfile.open(fileobj=io.BytesIO(data_content.data)) as rpm_file:
                 for member in rpm_file.getmembers():
                     # skip directory
                     if 0 != member.isdir:
@@ -43,14 +43,14 @@ class RpmScanner(AbstractScanner, ABC):
                         logger.warning("%s: size %s is over limit %s depth:%s", member.filename, member.size,
                                        recursive_limit_size, depth)
                         continue
-                    rpm_content_provider = DataContentProvider(data=rpm_file.extractfile(member).read(),
-                                                               file_path=data_provider.file_path,
-                                                               file_type=Util.get_type(member.name),
-                                                               info=f"{data_provider.info}|RPM:{member.name}")
-                    rpm_candidates = self.recursive_scan(rpm_content_provider, depth, recursive_limit_size)
+                    rpm_content = DataContent(data=rpm_file.extractfile(member).read(),
+                                              file_path=data_content.file_path,
+                                              file_type=Util.get_type(member.name),
+                                              info=f"{data_content.info}|RPM:{member.name}")
+                    rpm_candidates = self.recursive_scan(rpm_content, depth, recursive_limit_size)
                     candidates.extend(rpm_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

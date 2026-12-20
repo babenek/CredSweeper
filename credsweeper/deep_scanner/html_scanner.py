@@ -3,10 +3,10 @@ from abc import ABC
 from typing import List, Optional
 
 from credsweeper.common.constants import MAX_LINE_LENGTH
+from credsweeper.content.data_content import DataContent
+from credsweeper.content.lines_content import LinesContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
-from credsweeper.file_handler.string_content_provider import StringContentProvider
 from credsweeper.logger import TRACE
 from credsweeper.utils.html_extractor import HtmlExtractor
 
@@ -33,25 +33,25 @@ class HtmlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as HTML text and scan as text lines"""
 
         try:
-            if result := HtmlExtractor().extract(data_provider.text, depth, recursive_limit_size,
+            if result := HtmlExtractor().extract(data_content.text, depth, recursive_limit_size,
                                                  self.scanner.keywords_required_substrings_check):
                 lines, line_numbers, _ = result
                 if not lines:
                     # no human-readable text was rendered
                     return []
-                string_data_provider = StringContentProvider(lines=lines,
-                                                             line_numbers=line_numbers,
-                                                             file_path=data_provider.file_path,
-                                                             file_type=data_provider.file_type,
-                                                             info=f"{data_provider.info}|HTML")
-                return self.scanner.scan(string_data_provider)
+                lines_content = LinesContent(lines=lines,
+                                                    line_numbers=line_numbers,
+                                                    file_path=data_content.file_path,
+                                                    file_type=data_content.file_type,
+                                                    info=f"{data_content.info}|HTML")
+                return self.scanner.scan(lines_content)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.log(TRACE, "Cannot parse as HTML %s:%s %s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "Cannot parse as HTML %s:%s %s", type(exc), exc, data_content.descriptor)
         return None

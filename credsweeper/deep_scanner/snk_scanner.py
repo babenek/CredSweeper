@@ -5,9 +5,9 @@ from abc import ABC
 from typing import List, Optional, Callable
 
 from credsweeper.common.constants import Severity, Confidence, ASCII
+from credsweeper.content.data_content import DataContent
 from credsweeper.credentials.candidate import Candidate
 from credsweeper.deep_scanner.abstract_scanner import AbstractScanner
-from credsweeper.file_handler.data_content_provider import DataContentProvider
 
 logger = logging.getLogger(__name__)
 
@@ -96,18 +96,18 @@ class SnkScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContentProvider,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scan .snk data for full (private+public) keys"""
         try:
-            if value := SnkScanner.extract(data_provider.data):
+            if value := SnkScanner.extract(data_content.data):
                 # RSA key components are consistent
                 candidate = Candidate.get_dummy_candidate(
                     self.config,  #
-                    data_provider.file_path,  #
-                    data_provider.file_type,  #
-                    f"{data_provider.info}|SNK",  #
+                    data_content.file_path,  #
+                    data_content.file_type,  #
+                    f"{data_content.info}|SNK",  #
                     "Strong Name Key")
                 candidate.severity = Severity.HIGH
                 candidate.confidence = Confidence.STRONG
@@ -117,5 +117,5 @@ class SnkScanner(AbstractScanner, ABC):
                 return [candidate]
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None
