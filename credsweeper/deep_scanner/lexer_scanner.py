@@ -167,24 +167,24 @@ class LexerScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan C code with lexical structures"""
         try:
-            lexer = LexerScanner.get_lexer(data_provider.text, data_provider.descriptor)
+            lexer = LexerScanner.get_lexer(data_content.text, data_content.descriptor)
             if type(lexer) not in LexerScanner.SUPPORTED_LEXERS:
                 logger.log(TRACE, "Unsupported lexer %s", lexer)
                 return None
-            lines, line_numbers = LexerScanner.get_lines_semicolon(data_provider.text, lexer)
-            string_data_provider = LinesContent(lines=lines,
+            lines, line_numbers = LexerScanner.get_lines_semicolon(data_content.text, lexer)
+            lines_content = LinesContent(lines=lines,
                                                 line_numbers=line_numbers,
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|{lexer}")
-            candidates = self.scanner.scan(string_data_provider)
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|{lexer}")
+            candidates = self.scanner.scan(lines_content)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

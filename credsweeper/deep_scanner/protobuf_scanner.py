@@ -85,21 +85,21 @@ class ProtobufScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data file from protobuf payload and launches data_scan"""
         try:
             candidates: List[Candidate] = []
-            for offset, data in ProtobufScanner.walk_protobuf(data_provider.data, 0, len(data_provider.data)):
+            for offset, data in ProtobufScanner.walk_protobuf(data_content.data, 0, len(data_content.data)):
                 provider = DataContent(data=data,
-                                       file_path=data_provider.file_path,
-                                       file_type=data_provider.file_type,
-                                       info=f"{data_provider.info}|PROTO:0x{offset:x}")
+                                       file_path=data_content.file_path,
+                                       file_type=data_content.file_type,
+                                       info=f"{data_content.info}|PROTO:0x{offset:x}")
                 protobuf_candidates = self.recursive_scan(provider, depth, recursive_limit_size)
                 candidates.extend(protobuf_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

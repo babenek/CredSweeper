@@ -30,22 +30,22 @@ class TomlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan each row as structure with column name in key"""
         try:
-            if toml_data := tomllib.loads(data_provider.text):
+            if toml_data := tomllib.loads(data_content.text):
                 struct_content = StructureContent(struct=toml_data,
-                                                  file_path=data_provider.file_path,
-                                                  file_type=data_provider.file_type,
-                                                  info=f"{data_provider.info}|TOML")
-                new_limit = recursive_limit_size - len(data_provider.text)
+                                                  file_path=data_content.file_path,
+                                                  file_type=data_content.file_type,
+                                                  info=f"{data_content.info}|TOML")
+                new_limit = recursive_limit_size - len(data_content.text)
                 struct_candidates = self.structure_scan(struct_content, depth, new_limit)
                 return struct_candidates
         except tomllib.TOMLDecodeError as toml_exc:
-            logger.log(TRACE, "%s %s", toml_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", toml_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.debug("%s %s", exc, data_provider.descriptor)
+            logger.debug("%s %s", exc, data_content.descriptor)
         return None

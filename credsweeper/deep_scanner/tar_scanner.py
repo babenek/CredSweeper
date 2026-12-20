@@ -32,13 +32,13 @@ class TarScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from tar archive and launches data_scan"""
         try:
             candidates = []
-            with tarfile.TarFile(fileobj=io.BytesIO(data_provider.data)) as tf:
+            with tarfile.TarFile(fileobj=io.BytesIO(data_content.data)) as tf:
                 for tfi in tf.getmembers():
                     # skip directory
                     if not tfi.isreg():
@@ -51,13 +51,13 @@ class TarScanner(AbstractScanner, ABC):
                         continue
                     with tf.extractfile(tfi) as f:
                         tar_content = DataContent(data=f.read(),
-                                                  file_path=data_provider.file_path,
+                                                  file_path=data_content.file_path,
                                                   file_type=Util.get_type(tfi.name),
-                                                  info=f"{data_provider.info}|TAR:{tfi.name}")
+                                                  info=f"{data_content.info}|TAR:{tfi.name}")
                         tar_candidates = self.recursive_scan(tar_content, depth, recursive_limit_size)
                         candidates.extend(tar_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # too many exception types might be produced with broken tar
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

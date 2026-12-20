@@ -25,21 +25,21 @@ class PlistScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data file from property list data and scan like a structure"""
         try:
-            structure = plistlib.load(io.BytesIO(data_provider.data))
+            structure = plistlib.load(io.BytesIO(data_content.data))
             struct_content = StructureContent(struct=structure,
-                                              file_path=data_provider.file_path,
-                                              file_type=data_provider.file_type,
-                                              info=f"{data_provider.info}|BPLIST")
+                                              file_path=data_content.file_path,
+                                              file_type=data_content.file_type,
+                                              info=f"{data_content.info}|BPLIST")
             candidates = self.structure_scan(struct_content, depth, recursive_limit_size)
             return candidates
         except plistlib.InvalidFileException as plist_exc:
-            logger.log(TRACE, "%s %s", plist_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", plist_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

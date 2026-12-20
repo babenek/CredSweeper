@@ -23,24 +23,24 @@ class PickleScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts arguments only for safe disassembled pickle"""
         try:
             candidates: List[Candidate] = []
-            for opcode_info, arg, pos in pickletools.genops(data_provider.data):
+            for opcode_info, arg, pos in pickletools.genops(data_content.data):
                 if arg is None or isinstance(arg, (int, float)):
                     # skip unsupported simple data
                     continue
                 struct_content = StructureContent(struct={pos: arg},
-                                                  file_path=data_provider.file_path,
-                                                  file_type=data_provider.file_type,
-                                                  info=f"{data_provider.info}|PICKLE:{opcode_info.name}")
+                                                  file_path=data_content.file_path,
+                                                  file_type=data_content.file_type,
+                                                  info=f"{data_content.info}|PICKLE:{opcode_info.name}")
                 if new_candidates := self.structure_scan(struct_content, depth, recursive_limit_size):
                     candidates.extend(new_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

@@ -91,30 +91,30 @@ class ZstdScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Decompress data from zstd archive and launch recursive_scan for the result"""
         try:
-            if data_provider.file_type.endswith(".zst"):
-                file_type = data_provider.file_type[:-4]
-            elif data_provider.file_type.endswith(".tzst"):
+            if data_content.file_type.endswith(".zst"):
+                file_type = data_content.file_type[:-4]
+            elif data_content.file_type.endswith(".tzst"):
                 # .tar.zst synonym
-                file_type = data_provider.file_type[:-5]
+                file_type = data_content.file_type[:-5]
             else:
-                file_type = data_provider.file_type
-            if decompressed := ZstdScanner.decompress(recursive_limit_size, data_provider.data):
+                file_type = data_content.file_type
+            if decompressed := ZstdScanner.decompress(recursive_limit_size, data_content.data):
                 zstd_content = DataContent(data=decompressed,
-                                           file_path=data_provider.file_path,
+                                           file_path=data_content.file_path,
                                            file_type=file_type,
-                                           info=f"{data_provider.info}|ZSTD")
+                                           info=f"{data_content.info}|ZSTD")
                 zstd_candidates = self.recursive_scan(zstd_content, depth, recursive_limit_size)
                 return zstd_candidates
         except ZstdScannerException as exc:
-            logger.debug("%s:%s", exc, data_provider.descriptor)
+            logger.debug("%s:%s", exc, data_content.descriptor)
             # return empty list to avoid extra fallback scan
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

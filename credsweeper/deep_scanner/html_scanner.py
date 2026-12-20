@@ -33,25 +33,25 @@ class HtmlScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as HTML text and scan as text lines"""
 
         try:
-            if result := HtmlExtractor().extract(data_provider.text, depth, recursive_limit_size,
+            if result := HtmlExtractor().extract(data_content.text, depth, recursive_limit_size,
                                                  self.scanner.keywords_required_substrings_check):
                 lines, line_numbers, _ = result
                 if not lines:
                     # no human-readable text was rendered
                     return []
-                string_data_provider = LinesContent(lines=lines,
+                lines_content = LinesContent(lines=lines,
                                                     line_numbers=line_numbers,
-                                                    file_path=data_provider.file_path,
-                                                    file_type=data_provider.file_type,
-                                                    info=f"{data_provider.info}|HTML")
-                return self.scanner.scan(string_data_provider)
+                                                    file_path=data_content.file_path,
+                                                    file_type=data_content.file_type,
+                                                    info=f"{data_content.info}|HTML")
+                return self.scanner.scan(lines_content)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.log(TRACE, "Cannot parse as HTML %s:%s %s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "Cannot parse as HTML %s:%s %s", type(exc), exc, data_content.descriptor)
         return None

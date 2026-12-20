@@ -72,22 +72,22 @@ class CsvScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan each row as structure with column name in key"""
         try:
-            if rows := self.get_structure(data_provider.text):
+            if rows := self.get_structure(data_content.text):
                 struct_content = StructureContent(struct=rows,
-                                                  file_path=data_provider.file_path,
-                                                  file_type=data_provider.file_type,
-                                                  info=f"{data_provider.info}|CSV")
+                                                  file_path=data_content.file_path,
+                                                  file_type=data_content.file_type,
+                                                  info=f"{data_content.info}|CSV")
                 new_limit = recursive_limit_size - sum(len(x) for x in rows)
                 struct_candidates = self.structure_scan(struct_content, depth, new_limit)
                 return struct_candidates
         except csv.Error as csv_exc:
-            logger.log(TRACE, "%s %s", csv_exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", csv_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

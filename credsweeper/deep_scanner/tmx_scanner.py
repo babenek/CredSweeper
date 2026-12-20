@@ -32,14 +32,14 @@ class TmxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to represent data as xml text and scan as text lines"""
         try:
             lines = []
             # the format is always in single line xlm, so line numbers are not actual
-            tree = etree.fromstring(data_provider.data)
+            tree = etree.fromstring(data_content.data)
             for element in tree.iter():
                 tag = Util.extract_element_data(element, "tag")
                 if "Image" in tag:
@@ -48,12 +48,12 @@ class TmxScanner(AbstractScanner, ABC):
                 if MIN_DATA_LEN > len(text):
                     continue
                 lines.append(text)
-            tmx_data_provider = LinesContent(lines=lines,
-                                             file_path=data_provider.file_path,
-                                             file_type=data_provider.file_type,
-                                             info=f"{data_provider.info}|TMX")
-            return self.scanner.scan(tmx_data_provider)
+            tmx_data_content = LinesContent(lines=lines,
+                                             file_path=data_content.file_path,
+                                             file_type=data_content.file_type,
+                                             info=f"{data_content.info}|TMX")
+            return self.scanner.scan(tmx_data_content)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

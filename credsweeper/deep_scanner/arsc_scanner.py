@@ -171,22 +171,22 @@ class ArscScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts strings from .arsc and launches recursive scan for each"""
         try:
             candidates: List[Candidate] = []
-            for offset, ctype, name, data in ArscScanner.walk_arsc(data_provider.data):
+            for offset, ctype, name, data in ArscScanner.walk_arsc(data_content.data):
                 arsc_content = DataContent(data=data,
-                                           file_path=data_provider.file_path,
+                                           file_path=data_content.file_path,
                                            file_type=Util.get_type(name),
-                                           info=f"{data_provider.info}|ARSC:0x{offset:x}:{ctype}:{name}")
+                                           info=f"{data_content.info}|ARSC:0x{offset:x}:{ctype}:{name}")
                 candidates.extend(self.recursive_scan(arsc_content, depth, recursive_limit_size))
             return candidates
         except (TypeError, ValueError, struct.error, IndexError) as exc:
-            logger.log(TRACE, "%s %s", exc, data_provider.descriptor)
+            logger.log(TRACE, "%s %s", exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

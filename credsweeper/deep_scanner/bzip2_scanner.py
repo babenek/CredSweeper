@@ -25,30 +25,30 @@ class Bzip2Scanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from bzip2 archive and launches data_scan"""
         try:
-            if data_provider.file_type.endswith((".bz2", ".tb2", ".tbz")):
-                file_type = data_provider.file_type[:-4]
-            elif data_provider.file_type.endswith(".tbz2"):
+            if data_content.file_type.endswith((".bz2", ".tb2", ".tbz")):
+                file_type = data_content.file_type[:-4]
+            elif data_content.file_type.endswith(".tbz2"):
                 # .tar.bz2 synonym
-                file_type = data_provider.file_type[:-5]
+                file_type = data_content.file_type[:-5]
             else:
-                file_type = data_provider.file_type
-            with bz2.open(io.BytesIO(data_provider.data), "rb") as f:
+                file_type = data_content.file_type
+            with bz2.open(io.BytesIO(data_content.data), "rb") as f:
                 data = AbstractScanner.read_compressed_with_limit(f, recursive_limit_size)
                 bzip2_content = DataContent(data=data,
-                                            file_path=data_provider.file_path,
+                                            file_path=data_content.file_path,
                                             file_type=file_type,
-                                            info=f"{data_provider.info}|BZIP2:{len(data)}")
+                                            info=f"{data_content.info}|BZIP2:{len(data)}")
                 bzip2_candidates = self.recursive_scan(bzip2_content, depth, recursive_limit_size)
                 return bzip2_candidates
         except AbstractScanner.LimitError as bzip2_limit_exc:
-            logger.info("%s:%s:%s", type(bzip2_limit_exc), bzip2_limit_exc, data_provider.descriptor)
+            logger.info("%s:%s:%s", type(bzip2_limit_exc), bzip2_limit_exc, data_content.descriptor)
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

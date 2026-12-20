@@ -23,38 +23,38 @@ class PandasScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan xlsx text elements for all slides"""
         try:
             candidates = []
-            book = pd.read_excel(io.BytesIO(data_provider.data), sheet_name=None, header=None)
+            book = pd.read_excel(io.BytesIO(data_content.data), sheet_name=None, header=None)
             for sheet_name, sheet_data in book.items():
-                sheet_info = f"{data_provider.info}|{sheet_name}"
+                sheet_info = f"{data_content.info}|{sheet_name}"
                 # replace open xml carriage returns _x000D_ before line feed only
                 df = sheet_data.replace(to_replace="_x000D_\n", value='\n', regex=True).fillna('').astype(str)
                 for row_pos, row in enumerate(df.values):
                     for col_pos, cell in enumerate(row):
                         cell_info = f"{sheet_info}:{Util.get_excel_column_name(col_pos)}{row_pos + 1}"
                         cell_provider = LinesContent(lines=cell.splitlines(),
-                                                     file_path=data_provider.file_path,
-                                                     file_type=data_provider.file_type,
+                                                     file_path=data_content.file_path,
+                                                     file_type=data_content.file_type,
                                                      info=cell_info)
                         cell_candidates = self.scanner.scan(cell_provider)
                         candidates.extend(cell_candidates)
                     row_line = '\t'.join(row)
                     row_provider = LinesContent(lines=[row_line],
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
                                                 info=f"{sheet_info}:R{row_pos + 1}")
                     row_candidates = self.scanner.scan(row_provider)
                     augment_candidates(candidates, row_candidates)
 
             return candidates
         except XLRDError as xlrd_exc:
-            logger.debug("%s %s", xlrd_exc, data_provider.descriptor)
+            logger.debug("%s %s", xlrd_exc, data_content.descriptor)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

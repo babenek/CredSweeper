@@ -39,19 +39,19 @@ class CrxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries cut-off header and use ZIP payload"""
         try:
-            zip_data = CrxScanner.zip_extract(data_provider.data)
+            zip_data = CrxScanner.zip_extract(data_content.data)
             zip_content = DataContent(data=zip_data,
-                                      file_path=data_provider.file_path,
-                                      file_type=data_provider.file_type,
-                                      info=f"{data_provider.info}|CRX")
+                                      file_path=data_content.file_path,
+                                      file_type=data_content.file_type,
+                                      info=f"{data_content.info}|CRX")
             crx_candidates = self.recursive_scan(zip_content, depth, recursive_limit_size - len(zip_data))
             return crx_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

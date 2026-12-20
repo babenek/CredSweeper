@@ -58,7 +58,7 @@ class AbstractScanner(ABC):
     @abstractmethod
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Abstract method to be defined in DeepScanner"""
@@ -66,7 +66,7 @@ class AbstractScanner(ABC):
 
     @staticmethod
     @abstractmethod
-    def get_deep_scanners(data_provider: DataContent, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
+    def get_deep_scanners(data_content: DataContent, depth: int, limit: int) -> Tuple[List[Any], List[Any]]:
         """Returns possibly scan methods for the data depends on content and fallback scanners"""
         raise NotImplementedError(__name__)
 
@@ -74,45 +74,45 @@ class AbstractScanner(ABC):
 
     def recursive_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int = 0,  #
             recursive_limit_size: int = 0) -> List[Candidate]:
         """Recursive function to scan files which might be containers like ZIP archives
 
             Args:
-                data_provider: DataContent object may be a container
+                data_content: DataContent object may be a container
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
         """
         candidates: List[Candidate] = []
         if 0 > depth:
             # break recursion if maximal depth is reached
-            logger.debug("Bottom reached %s recursive_limit_size:%d", data_provider.file_path, recursive_limit_size)
+            logger.debug("Bottom reached %s recursive_limit_size:%d", data_content.file_path, recursive_limit_size)
             return candidates
         depth -= 1
-        data_size = len(data_provider.data)
+        data_size = len(data_content.data)
         if MIN_DATA_LEN > data_size:
             # break recursion for minimal data size
             logger.log(TRACE, "Too small data: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
-                       recursive_limit_size, data_provider.file_path, data_provider.info)
+                       recursive_limit_size, data_content.file_path, data_content.info)
             return candidates
         recursive_limit_size -= data_size
         if MIN_DATA_LEN > recursive_limit_size:
             # break recursion for exhausted size limit
             logger.debug("Recursive limit exhausted: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
-                         recursive_limit_size, data_provider.file_path, data_provider.info)
+                         recursive_limit_size, data_content.file_path, data_content.info)
             return candidates
         logger.log(TRACE, "Start data_scan: size=%d, depth=%d, limit=%d, path=%s, info=%s", data_size, depth,
-                   recursive_limit_size, data_provider.file_path, data_provider.info)
+                   recursive_limit_size, data_content.file_path, data_content.info)
 
-        if should_find_by_extension(self.config, data_provider.file_type):
+        if should_find_by_extension(self.config, data_content.file_type):
             # Skip scanning file and makes fake candidate due the extension is suspicious
-            dummy_candidate = Candidate.get_dummy_candidate(self.config, data_provider.file_path,
-                                                            data_provider.file_type, data_provider.info,
+            dummy_candidate = Candidate.get_dummy_candidate(self.config, data_content.file_path,
+                                                            data_content.file_type, data_content.info,
                                                             FIND_BY_EXT_RULE)
             candidates.append(dummy_candidate)
         else:
-            new_candidates = self.deep_scan_with_fallback(data_provider, depth, recursive_limit_size)
+            new_candidates = self.deep_scan_with_fallback(data_content, depth, recursive_limit_size)
             augment_candidates(candidates, new_candidates)
 
         return candidates
@@ -300,12 +300,12 @@ class AbstractScanner(ABC):
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def deep_scan_with_fallback(self, data_provider: DataContent, depth: int,
+    def deep_scan_with_fallback(self, data_content: DataContent, depth: int,
                                 recursive_limit_size: int) -> List[Candidate]:
         """Scans with deep scanners and fallback scanners if possible
 
             Args:
-                data_provider: DataContent with raw data
+                data_content: DataContent with raw data
                 depth: maximal level of recursion
                 recursive_limit_size: maximal bytes of opened files to prevent recursive zip-bomb attack
 
@@ -313,10 +313,10 @@ class AbstractScanner(ABC):
 
         """
         candidates: List[Candidate] = []
-        deep_scanners, fallback_scanners = self.get_deep_scanners(data_provider, depth, recursive_limit_size)
+        deep_scanners, fallback_scanners = self.get_deep_scanners(data_content, depth, recursive_limit_size)
         fallback = True
         for scan_class in deep_scanners:
-            new_candidates = scan_class.data_scan(self, data_provider, depth, recursive_limit_size)
+            new_candidates = scan_class.data_scan(self, data_content, depth, recursive_limit_size)
             if new_candidates is None:
                 # scanner did not recognize the content type
                 continue
@@ -325,7 +325,7 @@ class AbstractScanner(ABC):
             fallback = False
         if fallback:
             for scan_class in fallback_scanners:
-                fallback_candidates = scan_class.data_scan(self, data_provider, depth, recursive_limit_size)
+                fallback_candidates = scan_class.data_scan(self, data_content, depth, recursive_limit_size)
                 if fallback_candidates is None:
                     continue
                 augment_candidates(candidates, fallback_candidates)
@@ -367,11 +367,11 @@ class AbstractScanner(ABC):
             info = "NA"
 
         if data:
-            data_provider = DataContent(data=data,
+            data_content = DataContent(data=data,
                                         file_path=content_provider.file_path,
                                         file_type=Util.get_type(content_provider.file_path),
                                         info=content_provider.info or info)
-            new_candidates = self.deep_scan_with_fallback(data_provider, depth, recursive_limit_size - len(data))
+            new_candidates = self.deep_scan_with_fallback(data_content, depth, recursive_limit_size - len(data))
             augment_candidates(candidates, new_candidates)
         return candidates
 

@@ -30,14 +30,14 @@ class MxfileScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to get text data from the xml format"""
         try:
             lines = []
             line_numbers = []
-            tree = etree.fromstring(data_provider.text)
+            tree = etree.fromstring(data_content.text)
             for element in tree.iter():
                 if "mxCell" == getattr(element, "tag"):
                     line_number = -1 if element.sourceline is None else int(element.sourceline)
@@ -49,13 +49,13 @@ class MxfileScanner(AbstractScanner, ABC):
                         for line in value_lines:
                             lines.append(line)
                             line_numbers.append(line_number)
-            mxfile_data_provider = LinesContent(lines=lines,
+            mxfile_data_content = LinesContent(lines=lines,
                                                 line_numbers=line_numbers,
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|MXFILE")
-            return self.scanner.scan(mxfile_data_provider)
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|MXFILE")
+            return self.scanner.scan(mxfile_data_content)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

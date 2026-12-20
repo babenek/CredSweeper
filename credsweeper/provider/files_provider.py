@@ -5,6 +5,7 @@ from typing import List, Optional, Union, Tuple, Sequence
 
 from git import Repo, InvalidGitRepositoryError, NoSuchPathError
 
+from credsweeper.common.constants import MEMORY
 from credsweeper.common.file_helpers import get_files_to_scan
 from credsweeper.config.config import Config
 from credsweeper.content.abstract_content import AbstractContent
@@ -89,7 +90,7 @@ class FilesProvider(AbstractProvider):
                 content_provider_list.extend(
                     FileContent(x) for x in all_files if not self.skip_ignored or not self.is_git_ignored(x))
             elif isinstance(path, io.BytesIO):
-                content_provider_list.append(FileContent((":memory:", path)))
+                content_provider_list.append(FileContent((MEMORY, path)))
             elif isinstance(path, tuple) and (isinstance(path[0], (str, Path))) and isinstance(path[1], io.BytesIO):
                 # suppose, all the files must be scanned
                 content_provider_list.append(FileContent(path))

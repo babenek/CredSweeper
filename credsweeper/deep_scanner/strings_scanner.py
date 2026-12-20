@@ -51,15 +51,15 @@ class StringsScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scan binary files for ASCII strings"""
-        if strings := StringsScanner.get_enumerated_lines(data_provider.data):
-            string_data_provider = LinesContent(lines=[x[1] for x in strings],
+        if strings := StringsScanner.get_enumerated_lines(data_content.data):
+            lines_content = LinesContent(lines=[x[1] for x in strings],
                                                 line_numbers=[x[0] for x in strings],
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|STRINGS")
-            return self.scanner.scan(string_data_provider)
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|STRINGS")
+            return self.scanner.scan(lines_content)
         return None if strings is None else []

@@ -26,22 +26,22 @@ class PatchScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan EML with text representation"""
         try:
             candidates: List[Candidate] = []
             # common limitation
-            new_limit_size = recursive_limit_size - len(data_provider.data)
+            new_limit_size = recursive_limit_size - len(data_content.data)
             # ADDED
-            path_added = [(data_provider.file_path, io.BytesIO(data_provider.data))]
+            path_added = [(data_content.file_path, io.BytesIO(data_content.data))]
             added_content = PatchesProvider(path_added, change_type=DiffRowType.ADDED)
             for added_file in added_content.get_scannable_files(self.config):
                 added_candidates = self.scan(added_file, depth, new_limit_size)
                 candidates.extend(added_candidates)
             # DELETED
-            path_deleted = [(data_provider.file_path, io.BytesIO(data_provider.data))]
+            path_deleted = [(data_content.file_path, io.BytesIO(data_content.data))]
             deleted_content = PatchesProvider(path_deleted, change_type=DiffRowType.DELETED)
             for deleted_file in deleted_content.get_scannable_files(self.config):
                 added_candidates = self.scan(deleted_file, depth, new_limit_size)
@@ -49,10 +49,10 @@ class PatchScanner(AbstractScanner, ABC):
             # update the line data for deep scan only
             for i in candidates:
                 for line_data in i.line_data_list:
-                    line_data.path = data_provider.file_path
-                    line_data.info = f"{data_provider.info}|PATCH:{line_data.info}"
+                    line_data.path = data_content.file_path
+                    line_data.info = f"{data_content.info}|PATCH:{line_data.info}"
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

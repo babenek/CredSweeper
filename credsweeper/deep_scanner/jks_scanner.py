@@ -27,29 +27,29 @@ class JksScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan JKS to open with standard password"""
         for pw_probe in self.config.bruteforce_list:
             value = repr(pw_probe)
             try:
-                keystore = jks.KeyStore.loads(data_provider.data, pw_probe, try_decrypt_keys=True)
+                keystore = jks.KeyStore.loads(data_content.data, pw_probe, try_decrypt_keys=True)
                 # the password probe has passed, it will be the value
                 if keystore.private_keys or keystore.secret_keys:
                     severity = Severity.HIGH
                     confidence = Confidence.STRONG
-                    info = f"{data_provider.info}|JKS:default password"
+                    info = f"{data_content.info}|JKS:default password"
                     rule_name = f"JKS private key with password {value}"
                 else:
                     severity = Severity.LOW
                     confidence = Confidence.WEAK
-                    info = f"{data_provider.info}|JKS:sensitive data"
+                    info = f"{data_content.info}|JKS:sensitive data"
                     rule_name = f"JKS sensitive data with password {value}"
                 candidate = Candidate.get_dummy_candidate(
                     self.config,  #
-                    data_provider.file_path,  #
-                    data_provider.file_type,  #
+                    data_content.file_path,  #
+                    data_content.file_type,  #
                     info,  #
                     rule_name)
                 candidate.severity = severity
@@ -59,8 +59,8 @@ class JksScanner(AbstractScanner, ABC):
                 candidate.line_data_list[0].value_end = len(value)
                 return [candidate]
             except jks.util.KeystoreException as jks_exc:
-                logger.log(TRACE, "%s:%s:%s:%s", pw_probe, type(jks_exc), jks_exc, data_provider.descriptor)
+                logger.log(TRACE, "%s:%s:%s:%s", pw_probe, type(jks_exc), jks_exc, data_content.descriptor)
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 # fallback
-                logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+                logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

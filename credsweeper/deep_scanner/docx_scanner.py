@@ -73,14 +73,14 @@ class DocxScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to scan DOCX text with splitting by lines"""
         try:
             docx_lines: List[str] = []
 
-            doc = docx.Document(io.BytesIO(data_provider.data))
+            doc = docx.Document(io.BytesIO(data_content.data))
             for block in self._iter_block_items(doc):
                 if block.text:
                     docx_lines.append(block.text)
@@ -99,14 +99,14 @@ class DocxScanner(AbstractScanner, ABC):
             docx_lines.extend(sorted(list(header_lines_set)))
             docx_lines.extend(sorted(list(footer_lines_set)))
 
-            string_data_provider = LinesContent(lines=docx_lines,
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|DOCX")
-            docx_candidates = self.scanner.scan(string_data_provider)
+            lines_content = LinesContent(lines=docx_lines,
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|DOCX")
+            docx_candidates = self.scanner.scan(lines_content)
             return docx_candidates
 
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

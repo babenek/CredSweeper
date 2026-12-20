@@ -22,12 +22,12 @@ class TextScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scan binary files for well encoded text and split it into strings"""
-        string_data_provider = LinesContent(lines=data_provider.lines,
-                                            file_path=data_provider.file_path,
-                                            file_type=data_provider.file_type,
-                                            info=f"{data_provider.info}|TEXT")
-        return self.scanner.scan(string_data_provider)
+        lines_content = LinesContent(lines=data_content.lines,
+                                            file_path=data_content.file_path,
+                                            file_type=data_content.file_type,
+                                            info=f"{data_content.info}|TEXT")
+        return self.scanner.scan(lines_content)

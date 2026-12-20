@@ -42,21 +42,21 @@ class DebScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data file from .ar (debian) archive and launches data_scan"""
         try:
             candidates: List[Candidate] = []
-            for offset, name, data in DebScanner.walk_deb(data_provider.data):
+            for offset, name, data in DebScanner.walk_deb(data_content.data):
                 deb_content = DataContent(data=data,
-                                          file_path=data_provider.file_path,
+                                          file_path=data_content.file_path,
                                           file_type=Util.get_type(name),
-                                          info=f"{data_provider.info}|DEB:0x{offset:x}:{name}")
+                                          info=f"{data_content.info}|DEB:0x{offset:x}:{name}")
                 deb_candidates = self.recursive_scan(deb_content, depth, recursive_limit_size)
                 candidates.extend(deb_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

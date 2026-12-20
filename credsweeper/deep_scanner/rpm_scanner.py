@@ -26,13 +26,13 @@ class RpmScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from the package type and launches recursive scan"""
         try:
             candidates = []
-            with rpmfile.open(fileobj=io.BytesIO(data_provider.data)) as rpm_file:
+            with rpmfile.open(fileobj=io.BytesIO(data_content.data)) as rpm_file:
                 for member in rpm_file.getmembers():
                     # skip directory
                     if 0 != member.isdir:
@@ -44,13 +44,13 @@ class RpmScanner(AbstractScanner, ABC):
                                        recursive_limit_size, depth)
                         continue
                     rpm_content = DataContent(data=rpm_file.extractfile(member).read(),
-                                              file_path=data_provider.file_path,
+                                              file_path=data_content.file_path,
                                               file_type=Util.get_type(member.name),
-                                              info=f"{data_provider.info}|RPM:{member.name}")
+                                              info=f"{data_content.info}|RPM:{member.name}")
                     rpm_candidates = self.recursive_scan(rpm_content, depth, recursive_limit_size)
                     candidates.extend(rpm_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

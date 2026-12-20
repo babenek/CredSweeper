@@ -24,30 +24,30 @@ class GzipScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts data from gzip archive and launches data_scan"""
         try:
-            with gzip.open(io.BytesIO(data_provider.data)) as f:
-                if data_provider.file_type.endswith(".gz"):
-                    file_type = data_provider.file_type[:-3]
-                elif data_provider.file_type.endswith(".tgz"):
+            with gzip.open(io.BytesIO(data_content.data)) as f:
+                if data_content.file_type.endswith(".gz"):
+                    file_type = data_content.file_type[:-3]
+                elif data_content.file_type.endswith(".tgz"):
                     # .tar.gz synonym
-                    file_type = data_provider.file_type[:-4]
+                    file_type = data_content.file_type[:-4]
                 else:
-                    file_type = data_provider.file_type
+                    file_type = data_content.file_type
                 data = AbstractScanner.read_compressed_with_limit(f, recursive_limit_size)
                 gzip_content = DataContent(data=data,
-                                           file_path=data_provider.file_path,
+                                           file_path=data_content.file_path,
                                            file_type=file_type,
-                                           info=f"{data_provider.info}|GZIP:{len(data)}")
+                                           info=f"{data_content.info}|GZIP:{len(data)}")
                 gzip_candidates = self.recursive_scan(gzip_content, depth, recursive_limit_size)
                 return gzip_candidates
         except AbstractScanner.LimitError as gzip_limit_exc:
-            logger.info("%s:%s:%s", type(gzip_limit_exc), gzip_limit_exc, data_provider.descriptor)
+            logger.info("%s:%s:%s", type(gzip_limit_exc), gzip_limit_exc, data_content.descriptor)
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

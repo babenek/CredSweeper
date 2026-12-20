@@ -114,20 +114,20 @@ class LZ4Scanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Inflate data from lz4 compressed and launches recursive_scan"""
         try:
-            if decompressed := LZ4Scanner.decompress(recursive_limit_size, data_provider.data):
+            if decompressed := LZ4Scanner.decompress(recursive_limit_size, data_content.data):
                 lz4_content = DataContent(data=decompressed,
-                                          file_path=data_provider.file_path,
-                                          file_type=data_provider.file_type,
-                                          info=f"{data_provider.info}|LZ4:{len(decompressed)}")
+                                          file_path=data_content.file_path,
+                                          file_type=data_content.file_type,
+                                          info=f"{data_content.info}|LZ4:{len(decompressed)}")
                 lz4_candidates = self.recursive_scan(lz4_content, depth, recursive_limit_size)
                 return lz4_candidates
             return []
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.log(TRACE, "%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.log(TRACE, "%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

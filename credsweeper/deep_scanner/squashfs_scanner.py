@@ -28,13 +28,13 @@ class SquashfsScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Extracts files one by one from tar archive and launches data_scan"""
         try:
             candidates = []
-            with SquashFsImage.from_bytes(data_provider.data) as image:
+            with SquashFsImage.from_bytes(data_content.data) as image:
                 for i in image:
                     # skip directory
                     if not i.is_file or i.is_symlink:
@@ -46,14 +46,14 @@ class SquashfsScanner(AbstractScanner, ABC):
                                        depth)
                         continue
                     hsqs_content = DataContent(data=image.read_file(i.inode),
-                                               file_path=data_provider.file_path,
+                                               file_path=data_content.file_path,
                                                file_type=Util.get_type(i.path),
-                                               info=f"{data_provider.info}|HSQS:{i.path}")
+                                               info=f"{data_content.info}|HSQS:{i.path}")
                     # Nevertheless, use extracted data size
                     hsqs_candidates = self.recursive_scan(hsqs_content, depth, recursive_limit_size)
                     candidates.extend(hsqs_candidates)
             return candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

@@ -34,18 +34,18 @@ class RtfScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Scans data as RTF"""
         try:
-            string_data_provider = LinesContent(lines=RtfScanner.get_lines(data_provider.text),
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|RTF")
-            rtf_candidates = self.scanner.scan(string_data_provider)
+            lines_content = LinesContent(lines=RtfScanner.get_lines(data_content.text),
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|RTF")
+            rtf_candidates = self.scanner.scan(lines_content)
             return rtf_candidates
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # fallback
-            logger.warning("%s:%s:%s", type(exc), exc, data_provider.descriptor)
+            logger.warning("%s:%s:%s", type(exc), exc, data_content.descriptor)
         return None

@@ -43,14 +43,14 @@ class EncoderScanner(AbstractScanner, ABC):
 
     def data_scan(
             self,  #
-            data_provider: DataContent,  #
+            data_content: DataContent,  #
             depth: int,  #
             recursive_limit_size: int) -> Optional[List[Candidate]]:
         """Tries to decode data from base64 encode to bytes and scan as bytes again"""
-        if decoded := EncoderScanner.decode(data_provider.text):
-            decoded_data_provider = DataContent(data=decoded,
-                                                file_path=data_provider.file_path,
-                                                file_type=data_provider.file_type,
-                                                info=f"{data_provider.info}|BASE64")
-            return self.recursive_scan(decoded_data_provider, depth, recursive_limit_size)
+        if decoded := EncoderScanner.decode(data_content.text):
+            decoded_data_content = DataContent(data=decoded,
+                                                file_path=data_content.file_path,
+                                                file_type=data_content.file_type,
+                                                info=f"{data_content.info}|BASE64")
+            return self.recursive_scan(decoded_data_content, depth, recursive_limit_size)
         return None
